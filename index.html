@@ -408,6 +408,15 @@ a{color:var(--brand-700)}
   backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px)}
 .hcap.live{color:var(--brand-700); font-weight:800}
 .hcap.live::before{content:""; width:7px; height:7px; border-radius:50%; background:var(--brand); box-shadow:0 0 0 2px rgba(22,163,74,.18)}
+/* 파노라마가 뜬 뒤에는 캡션 칩이 '로드뷰 미리보기 ›' 전체 로드뷰 열기 버튼이 된다 (히어로 배경 탭도 같은 동작) */
+.hpreview.has-rv{cursor:pointer}
+.hcap.rvcap{cursor:pointer; border:0; font-family:inherit; -webkit-tap-highlight-color:transparent;
+  min-height:44px; bottom:8px; padding:0 14px; font-size:12.5px;
+  transition:background .12s, transform .12s, box-shadow .12s}
+.hcap.rvcap::after{content:"›"; margin-left:2px; font-size:16px; line-height:1; font-weight:800}
+.hcap.rvcap:hover{background:#fff; box-shadow:0 3px 12px rgba(15,23,42,.2)}
+.hcap.rvcap:active{transform:scale(.96); background:#e9f7ee}
+.hcap.rvcap:focus-visible{outline:2px solid var(--brand); outline-offset:2px}
 .hcta{position:absolute; right:10px; bottom:10px; z-index:4; display:inline-flex; align-items:center; justify-content:center; gap:4px;
   min-height:44px; padding:0 15px; border:0; border-radius:999px; background:var(--brand); color:#fff;
   font-size:13.5px; font-weight:800; white-space:nowrap; box-shadow:0 5px 16px rgba(22,163,74,.42), 0 1px 3px rgba(15,23,42,.25)}
@@ -416,6 +425,8 @@ a{color:var(--brand-700)}
   .hadd{background:rgba(33,30,26,.9); color:#6ee7b7; border-color:rgba(110,231,183,.3)}
   .hcap{background:rgba(33,30,26,.88); color:var(--ink-2)}
   .hcap.live{color:#6ee7b7}
+  .hcap.rvcap:hover{background:rgba(48,44,39,.95)}
+  .hcap.rvcap:active{background:rgba(58,54,48,.98)}
 }
 
 .dhead{padding-right:0}
@@ -2271,7 +2282,25 @@ a{color:var(--brand-700)}
         '<span class="hcap" id="hCap">아직 등록된 사진이 없어요</span>' +
       '</div>' +
       '<button type="button" class="hcta" id="hFirstPhoto" data-scroll-photo="1">📷 첫 사진 올리기</button>';
+    var firstPhotoBtn = document.getElementById('hFirstPhoto');
+    if (firstPhotoBtn) {
+      // '첫 사진 올리기'는 히어로 로드뷰 탭(data-rv-open)으로 전파되지 않게 막고 사진 선택칸으로 이동
+      firstPhotoBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        scrollToPhotoPicker();
+      });
+    }
     scheduleHeroRoadview(detailItem);
+  }
+
+  // 로드뷰 파노라마가 실제로 뜬 뒤: 캡션 칩을 '로드뷰 미리보기 ›' 버튼으로 바꿔 전체 로드뷰를 열 수 있게 한다.
+  // (파노라마가 없을 때는 일러스트 폴백 + 비클릭 캡션 그대로라 누를 수 없는 버튼을 보여주지 않는다)
+  function activateHeroRoadviewCap() {
+    var cap = document.getElementById('hCap');
+    if (!cap) return;
+    if (cap.tagName === 'BUTTON') { cap.classList.add('live'); return; }
+    cap.outerHTML = '<button type="button" class="hcap live rvcap" id="hCap" data-rv-open="1" ' +
+      'aria-label="로드뷰 미리보기 — 전체 로드뷰 크게 보기">로드뷰 미리보기</button>';
   }
 
   function refreshHeroIfChanged() {
@@ -2315,10 +2344,12 @@ a{color:var(--brand-700)}
         // 실제 파노라마 타일이 뜨기 전에는 일러스트를 그대로 보여주고, 준비되면 부드럽게 덮는다.
         if (loaded && waited >= 350) {
           el.classList.add('on');
-          var cap = document.getElementById('hCap');
-          if (cap) { cap.textContent = '로드뷰 미리보기'; cap.classList.add('live'); }
           var pv = document.getElementById('hPreview');
-          if (pv) pv.classList.add('has-rv');
+          if (pv) {
+            pv.classList.add('has-rv');
+            pv.setAttribute('data-rv-open', '1');
+          }
+          activateHeroRoadviewCap();
           return;
         }
         if (waited >= 7000) { teardownHeroRoadview(); return; }
@@ -2769,6 +2800,21 @@ a{color:var(--brand-700)}
     }
   }
 
+  // 히어로의 로드뷰 미리보기(칩 또는 배경) 탭 → 기존 '로드뷰' 버튼과 같은 전체 로드뷰를 연다.
+  // 이미 열려 있으면 닫지 않고 로드뷰 패널이 보이도록 스크롤만 한다.
+  function openHeroRoadview() {
+    var panel = $('#rvPanel');
+    if (!panel || !detailItem) return;
+    if (panel.hidden) toggleRoadview();
+    function showPanel() {
+      if (!panel || panel.hidden) return;
+      try { panel.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      catch (e) { try { panel.scrollIntoView(); } catch (e2) { /* ignore */ } }
+    }
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(showPanel);
+    else showPanel();
+  }
+
   function openLightbox(src) {
     var lb = $('#lightbox');
     $('#lightboxImg').src = src;
@@ -3132,6 +3178,9 @@ a{color:var(--brand-700)}
     $('#dClose').addEventListener('click', closeDetail);
     bindDetailSheetDrag();
     $('#dScroll').addEventListener('click', function (e) {
+      // 히어로 로드뷰 미리보기(배경·'로드뷰 미리보기 ›' 칩) 탭 → 전체 로드뷰 열기
+      // ('첫 사진 올리기'는 자체 리스너에서 stopPropagation 처리하므로 여기까지 오지 않는다)
+      if (!e.target.closest('#hFirstPhoto') && e.target.closest('[data-rv-open]')) { openHeroRoadview(); return; }
       var t = e.target.closest('button, a');
       if (!t) return;
       if (t.id === 'rvBtn') { toggleRoadview(); return; }
