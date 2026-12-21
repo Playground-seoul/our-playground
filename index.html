@@ -3,69 +3,92 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#faf6ee">
 <title>우리동네놀이터 — 서울 놀이터 지도</title>
 <meta name="description" content="서울 10,927곳 어린이놀이터를 카카오맵에서 한눈에. 물놀이·실내·집라인·그네 태그, 리뷰와 사진까지.">
 <meta property="og:title" content="우리동네놀이터 — 서울 놀이터 지도">
 <meta property="og:description" content="서울 10,927곳 어린이놀이터를 지도에서 찾고, 집라인·그네 같은 기구 정보와 리뷰를 나눠요.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%9D%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-/* 우리동네놀이터 — 모바일 우선 카카오맵 웹앱 스타일 */
+/* =====================================================================
+   우리동네놀이터 — 모바일 우선 카카오맵 웹앱 스타일
+   팔레트: 따뜻한 크림/화이트 표면 + 슬레이트 텍스트 + 잎사귀 초록·앰버 포인트
+   ===================================================================== */
 :root{
+  --paper:#faf6ee;
+  --surface:#fffdf8;
+  --surface-2:#f4eee2;
+  --surface-3:#ece4d4;
+  --ink:#1f2937;
+  --ink-2:#3d4a5c;
+  --muted:#6b7280;
+  --line:#eae2d2;
+  --line-2:#d8cdb9;
   --brand:#16a34a;
   --brand-600:#15803d;
-  --brand-50:#ecfdf5;
-  --water:#0284c7;
+  --brand-700:#166534;
+  --brand-50:#ecfdf3;
+  --brand-100:#d1fae5;
+  --amber:#f59e0b;
+  --amber-700:#b45309;
+  --amber-50:#fef3c7;
+  --water:#0ea5e9;
+  --water-700:#0369a1;
+  --water-50:#e0f2fe;
   --indoor:#d97706;
   --danger:#dc2626;
+  --danger-50:#fee2e2;
   --star:#f59e0b;
-  --ink:#111827;
-  --ink-2:#374151;
-  --muted:#6b7280;
-  --line:#e5e7eb;
-  --line-2:#d1d5db;
-  --surface:#ffffff;
-  --surface-2:#f3f4f6;
-  --scrim:rgba(17,24,39,.42);
-  --shadow:0 2px 10px rgba(0,0,0,.14), 0 1px 2px rgba(0,0,0,.08);
-  --shadow-sheet:0 -6px 24px rgba(0,0,0,.16);
+  --scrim:rgba(31,41,55,.42);
+  --shadow:0 2px 10px rgba(80,60,25,.13), 0 1px 2px rgba(80,60,25,.08);
+  --shadow-sheet:0 -8px 28px rgba(80,60,25,.16);
   --safe-t:env(safe-area-inset-top, 0px);
   --safe-b:env(safe-area-inset-bottom, 0px);
-  --topbar-h:112px;
+  --topbar-h:118px;
+  --tap:44px;
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --ink:#f3f4f6; --ink-2:#d1d5db; --muted:#9ca3af;
-    --line:#374151; --line-2:#4b5563; --surface:#1f2937; --surface-2:#111827;
-    --brand-50:#064e3b;
+    --paper:#171512; --surface:#211e1a; --surface-2:#2b2722; --surface-3:#35302a;
+    --ink:#f3efe6; --ink-2:#d9d2c5; --muted:#a8a198;
+    --line:#37312a; --line-2:#4a433a;
+    --brand-50:#123223; --brand-100:#14402b;
+    --amber-50:#4a3410; --water-50:#0c3350; --danger-50:#4c1d1d;
+    --shadow:0 2px 10px rgba(0,0,0,.5), 0 1px 2px rgba(0,0,0,.4);
+    --shadow-sheet:0 -8px 28px rgba(0,0,0,.55);
+    --scrim:rgba(0,0,0,.55);
   }
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden}
 body{
-  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
-  color:var(--ink); background:#e5e7eb; -webkit-font-smoothing:antialiased;
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  color:var(--ink); background:var(--paper); -webkit-font-smoothing:antialiased;
   overscroll-behavior:none; -webkit-text-size-adjust:100%;
+  letter-spacing:-.01em;
 }
 #app{position:fixed; inset:0; overflow:hidden}
-#map{position:absolute; inset:0; background:#dfe5ea}
+#map{position:absolute; inset:0; background:#e7e1d4}
 button{font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--brand); outline-offset:2px}
-a{color:var(--brand-600)}
+a{color:var(--brand-700)}
 [hidden]{display:none !important}
 
-/* ---------- 상단 검색 + 필터 칩 ---------- */
+/* ---------- 상단 검색 + 빠른 필터 칩 ---------- */
 .topbar{
   position:absolute; top:0; left:0; right:0; z-index:30;
-  padding:calc(var(--safe-t) + 8px) 10px 0;
+  padding:calc(var(--safe-t) + 10px) 0 0;
   display:flex; flex-direction:column; gap:8px; pointer-events:none;
 }
-.searchrow{display:flex; gap:8px; pointer-events:auto}
+.searchrow{display:flex; gap:8px; pointer-events:auto; padding:0 12px}
 .searchbox{
   flex:1; min-width:0; display:flex; align-items:center; gap:6px;
-  height:48px; padding:0 6px 0 12px; background:var(--surface);
-  border-radius:14px; box-shadow:var(--shadow);
+  height:50px; padding:0 6px 0 14px; background:var(--surface);
+  border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow);
 }
+.searchbox:focus-within{border-color:var(--brand); box-shadow:0 0 0 3px rgba(22,163,74,.16), var(--shadow)}
 .searchbox .ico{flex:0 0 auto; color:var(--muted)}
 .searchbox input{
   flex:1; min-width:0; height:100%; border:0; background:transparent;
@@ -73,201 +96,293 @@ a{color:var(--brand-600)}
 }
 .searchbox input::placeholder{color:var(--muted)}
 .searchbox input::-webkit-search-cancel-button{-webkit-appearance:none; display:none}
+.qcount{
+  flex:0 0 auto; display:inline-flex; align-items:center; height:26px; padding:0 9px;
+  border-radius:999px; background:var(--brand-50); color:var(--brand-700);
+  font-size:12px; font-weight:800; white-space:nowrap;
+}
+.qcount.zero{background:var(--danger-50); color:var(--danger)}
 .qclear{
-  flex:0 0 auto; width:34px; height:34px; border:0; border-radius:50%;
-  background:var(--surface-2); color:var(--muted); font-size:13px; line-height:1;
+  flex:0 0 auto; width:40px; height:40px; border:0; border-radius:50%;
+  background:var(--surface-2); color:var(--muted); font-size:14px; line-height:1;
 }
-.nearbtn{
-  flex:0 0 auto; display:inline-flex; align-items:center; gap:4px;
-  height:48px; padding:0 12px; border:0; border-radius:14px;
-  background:var(--surface); box-shadow:var(--shadow);
-  font-size:13px; font-weight:700; white-space:nowrap;
-}
-.nearbtn.busy{opacity:.55}
+
 .chips{
-  display:flex; gap:6px; overflow-x:auto; pointer-events:auto;
-  padding:2px 2px 4px; scrollbar-width:none; -webkit-overflow-scrolling:touch;
+  display:flex; align-items:center; gap:7px; overflow-x:auto; pointer-events:auto;
+  padding:2px 12px 6px; scrollbar-width:none; -webkit-overflow-scrolling:touch;
+  scroll-padding:0 12px;
 }
 .chips::-webkit-scrollbar{display:none}
 .chip{
-  flex:0 0 auto; display:inline-flex; align-items:center; gap:4px;
-  height:38px; padding:0 13px; border:0; border-radius:999px;
-  background:var(--surface); box-shadow:var(--shadow);
-  font-size:13px; font-weight:600; white-space:nowrap; color:var(--ink);
+  flex:0 0 auto; display:inline-flex; align-items:center; gap:5px;
+  height:var(--tap); padding:0 14px; border:1px solid var(--line); border-radius:999px;
+  background:var(--surface); box-shadow:0 1px 4px rgba(80,60,25,.08);
+  font-size:13.5px; font-weight:650; white-space:nowrap; color:var(--ink);
+  transition:background .15s, color .15s, border-color .15s, transform .1s;
 }
-.chip[aria-pressed="true"], .chip.active{background:var(--brand); color:#fff}
-.chip .caret{font-size:10px; opacity:.65; margin-left:1px}
-.chip-near{background:var(--water); color:#fff}
-.chip-reset{color:var(--danger); font-weight:700}
+.chip[aria-pressed="true"]{background:var(--brand); border-color:var(--brand); color:#fff; box-shadow:0 2px 8px rgba(22,163,74,.28)}
+.chip .caret{font-size:10px; opacity:.7; margin-left:1px}
+.chip-near{background:var(--water); border-color:var(--water); color:#fff}
+.chip-reset{color:var(--danger); font-weight:800; border-color:rgba(220,38,38,.35)}
 .chip:active{transform:scale(.97)}
+.chip:disabled{opacity:.5}
+.chip-sep{flex:0 0 auto; width:1px; height:24px; background:var(--line-2); margin:0 2px}
+.chip-label{flex:0 0 auto; font-size:11.5px; font-weight:800; color:var(--muted); letter-spacing:.02em; padding:0 1px}
+.chip-tags{display:contents}
+.chipcount{
+  display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:18px;
+  padding:0 5px; border-radius:999px; background:var(--surface-2); color:var(--brand-700);
+  font-size:11px; font-weight:800; line-height:1;
+}
+.chip[aria-pressed="true"] .chipcount{background:rgba(255,255,255,.24); color:#fff}
 
 /* ---------- 지도 조작 버튼 ---------- */
 .mapctrls{
-  position:absolute; right:10px; top:calc(var(--topbar-h) + 10px);
+  position:absolute; right:12px; top:calc(var(--topbar-h) + 10px);
   z-index:20; display:flex; flex-direction:column; align-items:flex-end; gap:8px;
 }
 .pillbtn{
-  display:inline-flex; align-items:center; gap:6px; height:40px; padding:0 12px;
-  border:0; border-radius:999px; background:var(--surface); box-shadow:var(--shadow);
-  font-size:13px; font-weight:700; white-space:nowrap;
+  display:inline-flex; align-items:center; gap:6px; height:var(--tap); padding:0 14px;
+  border:1px solid var(--line); border-radius:999px; background:var(--surface); box-shadow:var(--shadow);
+  font-size:13px; font-weight:750; white-space:nowrap;
 }
-.pillbtn[aria-pressed="true"]{background:var(--brand); color:#fff}
+.pillbtn[aria-pressed="true"]{background:var(--brand); border-color:var(--brand); color:#fff}
 .zoomgrp{
   display:flex; flex-direction:column; background:var(--surface);
-  border-radius:12px; box-shadow:var(--shadow); overflow:hidden;
+  border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); overflow:hidden;
 }
 .zoomgrp button{
-  width:40px; height:40px; border:0; background:transparent;
-  font-size:22px; line-height:1; font-weight:500; color:var(--ink);
+  width:var(--tap); height:var(--tap); border:0; background:transparent;
+  font-size:24px; line-height:1; font-weight:500; color:var(--ink);
 }
 .zoomgrp button + button{border-top:1px solid var(--line)}
 
-/* ---------- 하단 목록 시트(접힌 peek / 펼친 목록) ---------- */
+/* ---------- 내 위치 플로팅 버튼 ---------- */
+.fab{
+  position:absolute; left:12px; bottom:calc(90px + var(--safe-b)); z-index:24;
+  display:inline-flex; align-items:center; gap:6px; height:50px; padding:0 17px 0 14px;
+  border:0; border-radius:999px; background:var(--brand); color:#fff;
+  font-size:14px; font-weight:800; letter-spacing:-.01em;
+  box-shadow:0 5px 16px rgba(22,163,74,.38), 0 1px 3px rgba(0,0,0,.18);
+  transition:transform .12s, opacity .15s;
+}
+.fab:active{transform:scale(.96)}
+.fab.busy{opacity:.6}
+.fab[disabled]{opacity:.6}
+
+/* ---------- 빈 결과 안내 배너 ---------- */
+.emptybanner{
+  position:absolute; top:calc(var(--topbar-h) + 10px); left:12px; right:12px;
+  margin:0 auto; max-width:460px; z-index:28;
+  display:flex; align-items:center; gap:10px;
+  padding:12px 13px; border-radius:16px; background:var(--surface);
+  border:1px solid var(--line); box-shadow:var(--shadow);
+  animation:bannerIn .22s ease-out;
+}
+@keyframes bannerIn{from{opacity:0; transform:translateY(-6px)} to{opacity:1; transform:none}}
+.eb-ico{flex:0 0 auto; width:40px; height:40px; border-radius:12px; background:var(--amber-50); display:flex; align-items:center; justify-content:center; font-size:21px}
+.eb-text{flex:1; min-width:0}
+.eb-text b{display:block; font-size:14px; font-weight:800; line-height:1.35; color:var(--ink); word-break:keep-all}
+.eb-text span{display:block; margin-top:2px; font-size:12.5px; color:var(--muted); line-height:1.45; word-break:keep-all}
+.bannerbtn{
+  flex:0 0 auto; min-height:40px; padding:0 12px; border:0; border-radius:10px;
+  background:var(--brand); color:#fff; font-size:12.5px; font-weight:800; white-space:nowrap;
+}
+
+/* ---------- 시트 공통 ---------- */
 .sheet{
   position:absolute; left:0; right:0; bottom:0; margin:0 auto;
-  background:var(--surface); border-radius:20px 20px 0 0;
+  background:var(--surface); border:1px solid var(--line); border-bottom:0;
+  border-radius:22px 22px 0 0;
   box-shadow:var(--shadow-sheet); z-index:25;
   padding-bottom:var(--safe-b);
 }
+
+/* ---------- 하단 목록 시트 (접힌 peek / 펼친 목록) ---------- */
 .listsheet{
-  max-width:560px; height:68px; overflow:hidden; display:flex; flex-direction:column;
+  max-width:560px; height:72px; overflow:hidden; display:flex; flex-direction:column;
   transition:height .28s cubic-bezier(.2,.8,.2,1);
 }
-.listsheet.open{height:min(62vh, 580px)}
+.listsheet.open{height:min(64vh, 600px)}
 .listpeek{
   flex:0 0 auto; position:relative; display:flex; align-items:center; gap:10px;
-  width:100%; height:68px; padding:16px 16px 8px; border:0; background:transparent; text-align:left;
+  width:100%; height:72px; padding:16px 18px 8px; border:0; background:transparent; text-align:left;
 }
 .listpeek .grip{
   position:absolute; top:8px; left:50%; transform:translateX(-50%);
-  width:36px; height:4px; border-radius:2px; background:var(--line-2);
+  width:38px; height:4px; border-radius:2px; background:var(--line-2);
 }
 .peektext{flex:1; min-width:0; padding-top:4px}
-.peektext b{display:block; font-size:16px; font-weight:800; letter-spacing:-.01em}
+.peektext b{display:block; font-size:16.5px; font-weight:800; letter-spacing:-.015em}
 .peeksub{display:block; margin-top:1px; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .peekarrow{flex:0 0 auto; font-size:11px; color:var(--muted); transition:transform .2s}
 .listsheet.open .peekarrow{transform:rotate(180deg)}
-.listbody{flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:0 12px 14px}
+.listbody{flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:0 12px 16px}
 .listhead{
   display:flex; align-items:center; justify-content:space-between; gap:8px;
-  padding:2px 4px 8px; font-size:12px; color:var(--muted);
+  padding:2px 2px 6px;
 }
-.legend{display:flex; align-items:center; gap:10px; white-space:nowrap}
+.sortseg{display:inline-flex; background:var(--surface-2); border-radius:999px; padding:3px; gap:2px}
+.sortbtn{
+  min-height:40px; padding:0 12px; border:0; border-radius:999px; background:transparent;
+  font-size:12.5px; font-weight:750; color:var(--muted); white-space:nowrap;
+}
+.sortbtn[aria-pressed="true"]{background:var(--surface); color:var(--brand-700); box-shadow:0 1px 3px rgba(80,60,25,.16)}
+.sortbtn:disabled{opacity:.45}
+.listlegend{padding:0 4px 8px}
+.legend{display:flex; align-items:center; gap:10px; white-space:nowrap; font-size:12px; color:var(--muted)}
 .dot{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px}
 .d-water{background:var(--water)} .d-indoor{background:var(--indoor)} .d-out{background:var(--brand)}
-.linkbtn{background:none; border:0; padding:6px 2px; color:var(--brand-600); font-size:12.5px; font-weight:700; text-decoration:underline; text-underline-offset:2px}
+.linkbtn{background:none; border:0; padding:8px 2px; color:var(--brand-700); font-size:12.5px; font-weight:800; text-decoration:underline; text-underline-offset:2px}
 
-.listrows{display:flex; flex-direction:column; gap:6px}
+.listrows{display:flex; flex-direction:column; gap:7px}
 .listrow{
-  display:flex; flex-direction:column; gap:3px; width:100%; text-align:left;
-  padding:12px 12px; border-radius:13px; border:1px solid var(--line);
-  background:var(--surface); box-shadow:0 1px 2px rgba(0,0,0,.05);
+  display:flex; flex-direction:column; gap:4px; width:100%; text-align:left;
+  padding:13px 14px; border-radius:15px; border:1px solid var(--line);
+  background:var(--surface); box-shadow:0 1px 3px rgba(80,60,25,.06);
+  transition:background .12s, border-color .12s, transform .1s;
 }
-.listrow:active{background:var(--surface-2)}
-.listrow .lname{font-size:15px; font-weight:700; line-height:1.35; letter-spacing:-.01em}
-.listrow .lmeta{font-size:12.5px; color:var(--muted); line-height:1.4}
+.listrow:active{background:var(--surface-2); transform:scale(.995)}
+.lrow-top{display:flex; align-items:flex-start; justify-content:space-between; gap:8px}
+.listrow .lname{font-size:15.5px; font-weight:800; line-height:1.32; letter-spacing:-.015em; word-break:keep-all}
+.listrow .ldist{
+  flex:0 0 auto; display:inline-flex; align-items:center; height:24px; padding:0 8px;
+  border-radius:999px; background:var(--brand-50); color:var(--brand-700);
+  font-size:12px; font-weight:800; white-space:nowrap;
+}
+.listrow .lmeta{font-size:12.5px; color:var(--muted); line-height:1.4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .listrow .lrow2{display:flex; align-items:center; gap:5px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:2px}
-.listrow .ldist{margin-left:auto; white-space:nowrap; font-weight:700; color:var(--ink-2)}
-.listrow .ltag{color:var(--brand-600); font-weight:600}
-.morebtn{
-  width:100%; height:46px; margin-top:4px; border:1px solid var(--line); border-radius:13px;
-  background:var(--surface-2); font-size:13.5px; font-weight:700; color:var(--ink-2);
+.lrating{color:var(--amber-700); font-weight:800; font-size:12px; white-space:nowrap}
+.lrating i{font-style:normal; color:var(--muted); font-weight:600}
+.ltag{
+  display:inline-flex; align-items:center; height:20px; padding:0 7px; border-radius:6px;
+  background:var(--brand-50); color:var(--brand-700); font-size:11.5px; font-weight:700; white-space:nowrap;
 }
-.emptystate{padding:22px 10px 18px; text-align:center; color:var(--muted); font-size:13.5px; line-height:1.6}
-.emptystate b{display:block; color:var(--ink); font-size:15px; margin-bottom:4px}
-.listfoot{padding:12px 6px 4px; font-size:11px; color:var(--muted); line-height:1.5}
+.ltag.lmore{background:var(--surface-2); color:var(--muted)}
+.morebtn{
+  width:100%; min-height:48px; margin-top:4px; border:1px solid var(--line); border-radius:14px;
+  background:var(--surface-2); font-size:13.5px; font-weight:800; color:var(--ink-2);
+}
+.emptystate{
+  padding:26px 14px 22px; text-align:center; color:var(--muted); font-size:13.5px; line-height:1.65;
+}
+.emptystate b{display:block; color:var(--ink); font-size:15px; font-weight:800; margin-bottom:5px; word-break:keep-all}
+.emptystate .estate-btn{
+  display:inline-flex; align-items:center; min-height:44px; margin-top:12px; padding:0 16px;
+  border:1px solid var(--brand); border-radius:12px; background:var(--brand); color:#fff;
+  font-size:13.5px; font-weight:800;
+}
+.listfoot{padding:12px 6px 4px; font-size:11px; color:var(--muted); line-height:1.55}
 
 .badge{
   display:inline-flex; align-items:center; height:20px; padding:0 7px;
-  border-radius:6px; font-size:11px; font-weight:700; white-space:nowrap;
+  border-radius:6px; font-size:11px; font-weight:750; white-space:nowrap;
 }
-.b-water{background:#e0f2fe; color:#0369a1}
-.b-indoor{background:#fef3c7; color:#92400e}
-.b-out{background:var(--brand-50); color:var(--brand-600)}
-.b-stop{background:#fee2e2; color:#b91c1c}
+.b-water{background:var(--water-50); color:var(--water-700)}
+.b-indoor{background:var(--amber-50); color:var(--amber-700)}
+.b-out{background:var(--brand-50); color:var(--brand-700)}
+.b-stop{background:var(--danger-50); color:#b91c1c}
 .b-excellent{background:#ede9fe; color:#5b21b6}
 .b-public{background:#e0e7ff; color:#3730a3}
+.b-place{background:var(--surface-2); color:var(--ink-2)}
 @media (prefers-color-scheme: dark){
-  .b-water{background:#0c4a6e; color:#bae6fd}
-  .b-indoor{background:#78350f; color:#fde68a}
-  .b-stop{background:#7f1d1d; color:#fecaca}
-  .b-excellent{background:#4c1d95; color:#ddd6fe}
-  .b-public{background:#312e81; color:#e0e7ff}
+  .b-water{background:#0c3350; color:#bae6fd}
+  .b-indoor{background:#4a3410; color:#fde68a}
+  .b-stop{background:#4c1d1d; color:#fecaca}
+  .b-excellent{background:#3b2a6b; color:#ddd6fe}
+  .b-public{background:#2b2f66; color:#e0e7ff}
+  .b-stop{color:#fecaca}
 }
 
 /* ---------- 상세 시트 ---------- */
 .detailsheet{
-  max-width:560px; z-index:40; max-height:72vh; display:flex; flex-direction:column;
+  max-width:560px; z-index:40; max-height:76vh; display:flex; flex-direction:column;
   transform:translateY(105%); transition:transform .3s cubic-bezier(.2,.8,.2,1);
-  padding-bottom:0; box-shadow:0 -8px 30px rgba(0,0,0,.22);
+  padding-bottom:0; box-shadow:0 -10px 34px rgba(60,45,20,.24);
 }
 .detailsheet.open{transform:none}
-.dhandle{flex:0 0 auto; width:36px; height:4px; border-radius:2px; background:var(--line-2); margin:8px auto 0}
+.dhandle{flex:0 0 auto; width:38px; height:4px; border-radius:2px; background:var(--line-2); margin:8px auto 0}
 .dclose{
-  position:absolute; top:12px; right:12px; z-index:3; width:36px; height:36px;
-  border:0; border-radius:50%; background:var(--surface-2); color:var(--muted);
+  position:absolute; top:10px; right:10px; z-index:3; width:var(--tap); height:var(--tap);
+  border:0; border-radius:50%; background:var(--surface-2); color:var(--ink-2);
   font-size:15px; line-height:1;
 }
-.dscroll{overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:6px 18px calc(26px + var(--safe-b))}
+.dscroll{overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:8px 18px calc(28px + var(--safe-b))}
 
-.dhead{padding-right:40px}
-.dbadges{display:flex; flex-wrap:wrap; gap:5px; margin-bottom:6px}
-.dtitle{margin:0; font-size:20px; font-weight:800; line-height:1.3; letter-spacing:-.02em; word-break:keep-all}
-.daddr{margin:6px 0 0; font-size:13px; color:var(--muted); line-height:1.45}
-.drating{display:flex; align-items:center; gap:6px; margin-top:8px; font-size:13.5px; color:var(--muted)}
+.dhead{padding-right:44px}
+.dbadges{display:flex; flex-wrap:wrap; gap:5px; margin-bottom:7px}
+.dtitle{margin:0; font-size:21px; font-weight:800; line-height:1.28; letter-spacing:-.025em; word-break:keep-all}
+.daddr{margin:7px 0 0; font-size:13px; color:var(--muted); line-height:1.5; word-break:keep-all}
+.dmeta{display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:9px}
+.ddistchip{
+  display:inline-flex; align-items:center; gap:3px; height:26px; padding:0 10px;
+  border-radius:999px; background:var(--brand-50); color:var(--brand-700);
+  font-size:12px; font-weight:800; white-space:nowrap;
+}
+.drating{display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted)}
 .drating b{color:var(--ink); font-size:15px}
 .stars{color:var(--star); letter-spacing:1px; font-size:15px; white-space:nowrap}
 .stars.small{font-size:12px; letter-spacing:.5px}
 
-.dactions{display:grid; grid-template-columns:repeat(3, 1fr); gap:7px; margin:14px 0 12px}
+.dactions{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; margin:14px 0 4px}
 .actbtn{
-  display:inline-flex; align-items:center; justify-content:center; gap:5px;
-  height:44px; padding:0 6px; border:1px solid var(--line); border-radius:12px;
-  background:var(--surface); font-size:13.5px; font-weight:700; text-decoration:none; color:var(--ink);
-  white-space:nowrap;
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:46px; padding:0 8px; border:1px solid var(--line-2); border-radius:13px;
+  background:var(--surface); font-size:13.5px; font-weight:750; text-decoration:none; color:var(--ink);
+  white-space:nowrap; transition:background .12s;
 }
 .actbtn:active{background:var(--surface-2)}
 .actbtn[aria-pressed="true"]{background:var(--brand); border-color:var(--brand); color:#fff}
 .actbtn.primary{background:var(--brand); border-color:var(--brand); color:#fff}
+.actbtn.primary:active{background:var(--brand-600)}
 
-.rvpanel{margin:0 0 12px}
+.rvpanel{margin:10px 0 12px}
 .rvview{width:100%; height:230px; border-radius:14px; overflow:hidden; background:#111827}
 .rvmsg{margin:6px 2px 0; font-size:12px; color:var(--muted); line-height:1.45}
-.rvmsg a{font-weight:700}
+.rvmsg a{font-weight:800}
 
-.dsec{padding:14px 0; border-top:1px solid var(--line)}
-.dsec h3{margin:0 0 8px; font-size:14.5px; font-weight:800; letter-spacing:-.01em; display:flex; align-items:baseline; gap:6px; flex-wrap:wrap}
+.dsec{padding:15px 0; border-top:1px solid var(--line)}
+.dsec h3{margin:0 0 9px; font-size:15px; font-weight:800; letter-spacing:-.015em; display:flex; align-items:baseline; gap:6px; flex-wrap:wrap}
 .dsec h3 .hint{font-size:11.5px; font-weight:500; color:var(--muted)}
-.dsec h3 .muted{font-size:12px; font-weight:600; color:var(--muted)}
+.dsec h3 .muted{font-size:12px; font-weight:700; color:var(--muted)}
 
 .facts{margin:0; display:grid; grid-template-columns:1fr; gap:0}
-.facts > div{display:grid; grid-template-columns:88px 1fr; gap:8px; padding:6px 0; font-size:13.5px; line-height:1.45}
+.facts > div{display:grid; grid-template-columns:84px 1fr; gap:8px; padding:7px 0; font-size:13.5px; line-height:1.5}
 .facts dt{color:var(--muted); margin:0; word-break:keep-all}
 .facts dd{margin:0; color:var(--ink); word-break:keep-all; overflow-wrap:anywhere}
-.facts dd .sub{color:var(--muted); font-size:12.5px}
-
-.tagchips{display:flex; flex-wrap:wrap; gap:7px}
-.tagchip{
-  display:inline-flex; align-items:center; gap:4px; min-height:40px; padding:0 13px;
-  border:1px solid var(--line-2); border-radius:999px; background:var(--surface);
-  font-size:13px; font-weight:600; color:var(--ink-2);
+.facts dd .sub{color:var(--muted); font-size:12.5px; margin-top:1px}
+.copybtn{
+  display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  min-height:var(--tap); margin-top:6px; padding:0 13px;
+  border:1px solid var(--line-2); border-radius:11px; background:var(--surface);
+  font-size:12.5px; font-weight:800; color:var(--brand-700); white-space:nowrap;
 }
-.tagchip .c{font-size:11.5px; font-weight:700; color:var(--muted)}
+.copybtn:active{background:var(--surface-2)}
+
+.tagchips{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px}
+.tagchip{
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  min-height:46px; padding:0 10px;
+  border:1px solid var(--line-2); border-radius:13px; background:var(--surface);
+  font-size:13.5px; font-weight:700; color:var(--ink-2);
+  transition:background .12s, color .12s, border-color .12s, transform .1s;
+}
+.tagchip .c{font-size:11.5px; font-weight:800; color:var(--muted)}
 .tagchip[aria-pressed="true"]{background:var(--brand); border-color:var(--brand); color:#fff}
-.tagchip[aria-pressed="true"] .c{color:#fff; opacity:.85}
-.tagchip:active{transform:scale(.97)}
+.tagchip[aria-pressed="true"] .c{color:#fff; opacity:.9}
+.tagchip:active{transform:scale(.98)}
 
 .photostrip{display:flex; gap:6px; overflow-x:auto; padding:2px 0 4px; margin:0 0 4px; scrollbar-width:none}
 .photostrip::-webkit-scrollbar{display:none}
 .photostrip button{flex:0 0 auto; width:92px; height:92px; padding:0; border:0; border-radius:12px; overflow:hidden; background:var(--surface-2)}
 .photostrip img{width:100%; height:100%; object-fit:cover; display:block}
 
-.review{padding:10px 0; border-bottom:1px solid var(--line)}
+.review{padding:11px 0; border-bottom:1px solid var(--line)}
 .review:last-child{border-bottom:0}
 .revhead{display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:12.5px; color:var(--muted)}
-.revhead .revauthor{color:var(--ink); font-size:13.5px; font-weight:700}
-.revhead .minebadge{background:var(--brand-50); color:var(--brand-600); font-weight:700; font-size:11px; padding:1px 6px; border-radius:5px}
-.revbody{margin:5px 0 0; font-size:14px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere}
+.revhead .revauthor{color:var(--ink); font-size:13.5px; font-weight:800}
+.revhead .minebadge{background:var(--brand-50); color:var(--brand-700); font-weight:800; font-size:11px; padding:1px 6px; border-radius:5px}
+.revbody{margin:5px 0 0; font-size:14px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere}
 .revphotos{display:flex; gap:6px; flex-wrap:wrap; margin-top:7px}
 .revphotos button{width:84px; height:84px; padding:0; border:0; border-radius:11px; overflow:hidden; background:var(--surface-2)}
 .revphotos img{width:100%; height:100%; object-fit:cover; display:block}
@@ -275,47 +390,47 @@ a{color:var(--brand-600)}
 .revactions .linkbtn{font-size:12px; color:var(--muted)}
 .revactions .linkbtn.danger{color:var(--danger)}
 
-.revform{margin-top:14px; padding:12px; border-radius:14px; background:var(--surface-2); display:flex; flex-direction:column; gap:9px}
-.revform h4{margin:0; font-size:13.5px; font-weight:800}
+.revform{margin-top:14px; padding:14px; border-radius:16px; background:var(--surface-2); border:1px solid var(--line); display:flex; flex-direction:column; gap:10px}
+.revform h4{margin:0; font-size:14px; font-weight:800}
 .starpick{display:flex; gap:2px; align-items:center}
 .starpick button{
-  width:42px; height:42px; border:0; background:transparent; font-size:26px; line-height:1;
+  width:var(--tap); height:var(--tap); border:0; background:transparent; font-size:27px; line-height:1;
   color:var(--line-2); padding:0;
 }
 .starpick button[aria-checked="true"]{color:var(--star)}
-.starpick .starval{font-size:12.5px; color:var(--muted); margin-left:6px; font-weight:600}
+.starpick .starval{font-size:12.5px; color:var(--muted); margin-left:6px; font-weight:700}
 .revform textarea{
-  width:100%; min-height:84px; resize:vertical; border:1px solid var(--line-2); border-radius:11px;
-  padding:10px 11px; font:inherit; font-size:14px; line-height:1.5; background:var(--surface); color:var(--ink);
+  width:100%; min-height:88px; resize:vertical; border:1px solid var(--line-2); border-radius:12px;
+  padding:10px 12px; font:inherit; font-size:14px; line-height:1.55; background:var(--surface); color:var(--ink);
 }
 .revform textarea::placeholder, .revform input::placeholder{color:var(--muted)}
 .revrow{display:flex; gap:8px; align-items:center}
 .revrow input[type="text"]{
-  flex:1; min-width:0; height:44px; border:1px solid var(--line-2); border-radius:11px;
-  padding:0 11px; font:inherit; font-size:14px; background:var(--surface); color:var(--ink);
+  flex:1; min-width:0; height:var(--tap); border:1px solid var(--line-2); border-radius:12px;
+  padding:0 12px; font:inherit; font-size:14px; background:var(--surface); color:var(--ink);
 }
 .photobtn{
   flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:4px;
-  height:44px; padding:0 12px; border:1px solid var(--line-2); border-radius:11px;
-  background:var(--surface); font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap;
+  min-height:var(--tap); padding:0 13px; border:1px solid var(--line-2); border-radius:12px;
+  background:var(--surface); font-size:13px; font-weight:750; cursor:pointer; white-space:nowrap;
 }
 .photoprev{display:flex; gap:6px; flex-wrap:wrap}
 .photoprev .pv{position:relative; width:68px; height:68px; border-radius:10px; overflow:hidden; background:var(--surface)}
 .photoprev .pv img{width:100%; height:100%; object-fit:cover; display:block}
 .photoprev .pv button{
-  position:absolute; top:3px; right:3px; width:24px; height:24px; border:0; border-radius:50%;
-  background:rgba(17,24,39,.75); color:#fff; font-size:11px; line-height:1; padding:0;
+  position:absolute; top:3px; right:3px; width:26px; height:26px; border:0; border-radius:50%;
+  background:rgba(31,41,55,.78); color:#fff; font-size:11px; line-height:1; padding:0;
 }
 .submitbtn{
-  height:48px; border:0; border-radius:12px; background:var(--brand); color:#fff;
+  min-height:50px; border:0; border-radius:13px; background:var(--brand); color:#fff;
   font-size:15px; font-weight:800;
 }
 .submitbtn:disabled{opacity:.55}
 .submitbtn:active{background:var(--brand-600)}
 
-.dsource{margin:16px 0 0; font-size:11px; color:var(--muted); line-height:1.5}
+.dsource{margin:16px 0 0; font-size:11px; color:var(--muted); line-height:1.55}
 .confirmbox{display:flex; gap:6px; align-items:center; margin-top:6px; font-size:12.5px; color:var(--muted)}
-.confirmbox button{height:32px; padding:0 10px; border-radius:8px; border:1px solid var(--line-2); background:var(--surface); font-size:12.5px; font-weight:700}
+.confirmbox button{min-height:36px; padding:0 11px; border-radius:9px; border:1px solid var(--line-2); background:var(--surface); font-size:12.5px; font-weight:750}
 .confirmbox button.danger{background:var(--danger); border-color:var(--danger); color:#fff}
 
 /* ---------- 필터 선택 시트 ---------- */
@@ -325,17 +440,17 @@ a{color:var(--brand-600)}
   transform:translateY(105%); transition:transform .25s cubic-bezier(.2,.8,.2,1);
 }
 .picksheet.open{transform:none}
-.pickhead{display:flex; align-items:center; justify-content:space-between; padding:8px 18px 6px}
-.pickhead h2{margin:0; font-size:17px; font-weight:800; letter-spacing:-.01em}
-.pickhead .dclose{position:static}
+.pickhead{display:flex; align-items:center; justify-content:space-between; padding:8px 18px 6px; padding-right:60px}
+.pickhead h2{margin:0; font-size:17px; font-weight:800; letter-spacing:-.015em}
+.pickhead .dclose{position:absolute; top:12px; right:12px}
 .picknote{margin:0 18px 6px; font-size:12px; color:var(--muted)}
 .picklist{overflow-y:auto; -webkit-overflow-scrolling:touch; padding:0 10px calc(16px + var(--safe-b))}
 .pickrow{
-  display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:0 12px;
+  display:flex; align-items:center; gap:10px; width:100%; min-height:50px; padding:0 12px;
   border:0; border-radius:12px; background:transparent; text-align:left; font-size:15px; font-weight:500;
 }
 .pickrow:active{background:var(--surface-2)}
-.pickrow[aria-selected="true"]{background:var(--brand-50); color:var(--brand-600); font-weight:800}
+.pickrow[aria-selected="true"]{background:var(--brand-50); color:var(--brand-700); font-weight:800}
 .pickrow .cnt{margin-left:auto; font-size:12px; color:var(--muted); font-weight:500; white-space:nowrap}
 .pickrow .chk{width:18px; text-align:center; color:var(--brand); visibility:hidden; font-weight:800}
 .pickrow[aria-selected="true"] .chk{visibility:visible}
@@ -349,23 +464,23 @@ a{color:var(--brand-600)}
 }
 .lightbox img{max-width:100%; max-height:100%; border-radius:8px}
 .lightbox button{
-  position:absolute; top:calc(var(--safe-t) + 12px); right:12px; width:42px; height:42px;
+  position:absolute; top:calc(var(--safe-t) + 12px); right:12px; width:var(--tap); height:var(--tap);
   border:0; border-radius:50%; background:rgba(255,255,255,.16); color:#fff; font-size:17px;
 }
 .toast{
-  position:absolute; left:50%; bottom:calc(84px + var(--safe-b)); transform:translate(-50%, 12px);
-  z-index:70; max-width:min(88vw, 420px); padding:11px 15px; border-radius:12px;
-  background:rgba(17,24,39,.92); color:#fff; font-size:13.5px; font-weight:600; line-height:1.4;
+  position:absolute; left:50%; bottom:calc(96px + var(--safe-b)); transform:translate(-50%, 12px);
+  z-index:70; max-width:min(88vw, 420px); padding:12px 16px; border-radius:13px;
+  background:rgba(31,41,55,.94); color:#fff; font-size:13.5px; font-weight:650; line-height:1.45;
   text-align:center; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s;
 }
 .toast.show{opacity:1; transform:translate(-50%, 0)}
 .boot{
   position:absolute; inset:0; z-index:80; display:flex; align-items:center; justify-content:center;
-  background:var(--surface);
+  background:var(--paper);
 }
 .boot.hide{opacity:0; pointer-events:none; transition:opacity .25s}
 .bootcard{display:flex; flex-direction:column; align-items:center; gap:10px; padding:24px; text-align:center; max-width:320px}
-.bootcard p{margin:0; font-size:15px; font-weight:700}
+.bootcard p{margin:0; font-size:15px; font-weight:800}
 .bootcard .bootsub{font-size:12.5px; font-weight:500; color:var(--muted); line-height:1.5}
 .spinner{
   width:34px; height:34px; border-radius:50%;
@@ -373,28 +488,32 @@ a{color:var(--brand-600)}
 }
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){
-  .listsheet,.detailsheet,.picksheet,.toast,.peekarrow{transition:none}
+  .listsheet,.detailsheet,.picksheet,.toast,.peekarrow,.emptybanner{transition:none; animation:none}
   .spinner{animation-duration:2s}
 }
 
 /* ---------- 내 위치 표시 ---------- */
 .me-dot{width:22px; height:22px; position:relative}
-.me-dot::before{content:""; position:absolute; inset:0; border-radius:50%; background:rgba(2,132,199,.25); animation:pulse 2s ease-out infinite}
-.me-dot::after{content:""; position:absolute; left:5px; top:5px; width:12px; height:12px; border-radius:50%; background:#0284c7; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.me-dot::before{content:""; position:absolute; inset:0; border-radius:50%; background:rgba(14,165,233,.28); animation:pulse 2s ease-out infinite}
+.me-dot::after{content:""; position:absolute; left:5px; top:5px; width:12px; height:12px; border-radius:50%; background:#0ea5e9; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.4)}
 @keyframes pulse{0%{transform:scale(.7); opacity:.9} 100%{transform:scale(1.7); opacity:0}}
 
 /* ---------- 넓은 화면 ---------- */
 @media (min-width: 900px){
-  .topbar{max-width:560px; right:auto; padding-left:16px; padding-top:calc(var(--safe-t) + 14px)}
+  .topbar{max-width:560px; right:auto; left:16px; padding-top:calc(var(--safe-t) + 14px)}
+  .searchrow{padding:0}
+  .chips{padding-left:0}
   .mapctrls{right:16px}
-  .listsheet{left:16px; right:auto; margin:0; width:380px; max-width:380px; bottom:16px; border-radius:18px; box-shadow:var(--shadow)}
+  .fab{left:16px; bottom:104px}
+  .listsheet{left:16px; right:auto; margin:0; width:390px; max-width:390px; bottom:16px; border-radius:20px; border-bottom:1px solid var(--line); box-shadow:var(--shadow)}
   .listsheet.open{height:min(70vh, 640px)}
   .detailsheet{
     left:auto; right:16px; bottom:16px; width:400px; max-width:400px; margin:0;
-    border-radius:20px; max-height:calc(100vh - 32px); box-shadow:var(--shadow);
+    border-radius:22px; border-bottom:1px solid var(--line); max-height:calc(100vh - 32px); box-shadow:var(--shadow);
   }
-  .picksheet{max-width:440px; bottom:16px; border-radius:20px}
+  .picksheet{max-width:440px; bottom:16px; border-radius:22px; border-bottom:1px solid var(--line)}
   .toast{bottom:24px; left:50%}
+  .emptybanner{left:400px; right:auto; width:min(460px, calc(100vw - 432px)); margin:0}
 }
 
 </style>
@@ -408,23 +527,24 @@ a{color:var(--brand-600)}
       <form class="searchbox" id="searchForm" role="search" autocomplete="off">
         <svg class="ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.6-3.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         <input id="q" type="search" inputmode="search" enterkeyhint="search" placeholder="놀이터·동네·주소 검색" aria-label="놀이터 검색" maxlength="40" autocomplete="off">
+        <span class="qcount" id="qCount" aria-live="polite" hidden></span>
         <button type="button" id="qClear" class="qclear" aria-label="검색어 지우기" hidden>✕</button>
       </form>
-      <button type="button" id="nearBtn" class="nearbtn" aria-label="내 주변 놀이터 보기">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="3.5" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <span>내 주변</span>
-      </button>
     </div>
     <div class="chips" id="chips" role="toolbar" aria-label="놀이터 필터">
+      <button type="button" class="chip chip-all" id="chipAll" aria-pressed="true">전체</button>
+      <button type="button" class="chip chip-reset" id="chipReset" hidden>초기화</button>
+      <button type="button" class="chip chip-near" id="chipNear" hidden aria-pressed="true">내 주변 1km ✕</button>
       <button type="button" class="chip" id="chipGu" data-pick="gu" aria-haspopup="dialog">구 전체 <span class="caret" aria-hidden="true">▾</span></button>
       <button type="button" class="chip" id="chipPlace" data-pick="place" aria-haspopup="dialog">설치장소 <span class="caret" aria-hidden="true">▾</span></button>
+      <button type="button" class="chip" id="chipContent" data-toggle="content" aria-pressed="false">리뷰·태그 있음<span class="chipcount" id="chipContentCount" hidden></span></button>
       <button type="button" class="chip" id="chipIndoor" data-toggle="indoor" aria-pressed="false">실내</button>
       <button type="button" class="chip" id="chipOutdoor" data-toggle="outdoor" aria-pressed="false">실외</button>
       <button type="button" class="chip" id="chipWater" data-toggle="water" aria-pressed="false">💧 물놀이</button>
       <button type="button" class="chip" id="chipOper" data-toggle="oper" aria-pressed="false">운영중</button>
-      <button type="button" class="chip" id="chipTag" data-pick="tag" aria-haspopup="dialog">기구 태그 <span class="caret" aria-hidden="true">▾</span></button>
-      <button type="button" class="chip chip-near" id="chipNear" hidden aria-pressed="true">내 주변 1km ✕</button>
-      <button type="button" class="chip chip-reset" id="chipReset" hidden>필터 초기화</button>
+      <span class="chip-sep" aria-hidden="true"></span>
+      <span class="chip-label" aria-hidden="true">기구</span>
+      <span id="chipTags" class="chip-tags"></span>
     </div>
   </header>
 
@@ -443,17 +563,28 @@ a{color:var(--brand-600)}
     </div>
   </div>
 
-  <section id="listSheet" class="sheet listsheet" aria-label="이 지역 놀이터 목록">
+  <button type="button" id="nearBtn" class="fab" aria-label="내 위치로 가까운 놀이터 찾기">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="3.5" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <span>내 위치</span>
+  </button>
+
+  <div id="emptyBanner" class="emptybanner" role="status" aria-live="polite" hidden></div>
+
+  <section id="listSheet" class="sheet listsheet" aria-label="놀이터 목록">
     <button type="button" id="listToggle" class="listpeek" aria-expanded="false" aria-controls="listBody">
       <span class="grip" aria-hidden="true"></span>
-      <span class="peektext"><b id="peekCount">이 지역 0곳</b><span id="peekSub" class="peeksub">서울 전체 10,927곳</span></span>
+      <span class="peektext"><b id="peekCount">목록 보기 0곳</b><span id="peekSub" class="peeksub">지도 중심에서 가까운 순</span></span>
       <span class="peekarrow" aria-hidden="true">▲</span>
     </button>
     <div class="listbody" id="listBody">
       <div class="listhead">
-        <div class="legend"><span><i class="dot d-water"></i>물놀이</span><span><i class="dot d-indoor"></i>실내</span><span><i class="dot d-out"></i>실외</span></div>
-        <button type="button" id="fitAllBtn" class="linkbtn" hidden>조건 맞는 곳 전체 보기</button>
+        <div class="sortseg" role="group" aria-label="거리 정렬 기준">
+          <button type="button" class="sortbtn" id="sortUser" data-sort="user" aria-pressed="false">📍 내 위치순</button>
+          <button type="button" class="sortbtn" id="sortCenter" data-sort="center" aria-pressed="true">🗺 지도 중심순</button>
+        </div>
+        <button type="button" id="fitAllBtn" class="linkbtn" hidden>전체 보기</button>
       </div>
+      <div class="legend listlegend"><span><i class="dot d-water"></i>물놀이</span><span><i class="dot d-indoor"></i>실내</span><span><i class="dot d-out"></i>실외</span></div>
       <div id="listRows" class="listrows"></div>
     </div>
   </section>
@@ -765,22 +896,32 @@ a{color:var(--brand-600)}
       getTagIndex: function () { return tagIndex; },
       getTagItems: function (fid) { return tagItems[fid] || null; },
       tagFacilityCount: function (tag) { var m = tagIndex[tag]; return m ? Object.keys(m).length : 0; },
+      contentFacilityCount: function () {
+        var seen = {};
+        Object.keys(stats).forEach(function (k) { if (stats[k] && stats[k].n > 0) seen[k] = 1; });
+        Object.keys(tagItems).forEach(function (k) { if (tagItems[k] && tagItems[k].length > 0) seen[k] = 1; });
+        return Object.keys(seen).length;
+      },
       rebuildIndexes: rebuildIndexes
     };
   })();
 
   /* ---------------- 2. 상태 ---------------- */
   var state = {
-    q: '', gu: '', place: '', indoor: '', water: false, oper: false, tag: '',
+    q: '', gu: '', place: '', indoor: '', water: false, oper: false, content: false,
+    tags: [],              // multi-select (AND): 선택한 기구를 모두 가진 놀이터
     near: null,            // { lat, lng, r }
+    userLoc: null,         // { lat, lng } — Geolocation으로 확인한 내 위치
+    sortBy: 'center',      // 'center' (지도 중심) | 'user' (내 위치)
     listOpen: false,
     detailId: null,
     listWasOpen: false
   };
   var filtered = [];
   var filteredIds = new Set();
-  var currentVisible = [];
-  var listLimit = 30;
+  var currentVisible = [];   // 거리순 정렬된 filtered (안내용)
+  var currentList = [];      // [{ it, d }] — 거리순 목록
+  var listLimit = 50;
 
   var map = null;
   var clusterer = null;
@@ -805,7 +946,23 @@ a{color:var(--brand-600)}
   var qTimer = null;
 
   function hasActiveFilter() {
-    return !!(state.q || state.gu || state.place || state.indoor || state.water || state.oper || state.tag || state.near);
+    return !!(state.q || state.gu || state.place || state.indoor || state.water || state.oper || state.content || state.tags.length || state.near);
+  }
+
+  function getAnchor() {
+    if (state.sortBy === 'user' && state.userLoc) return state.userLoc;
+    if (map) {
+      try { var c = map.getCenter(); return { lat: c.getLat(), lng: c.getLng() }; } catch (e) { /* ignore */ }
+    }
+    return { lat: 37.5665, lng: 126.9780 };
+  }
+
+  function anchorLabel() {
+    return (state.sortBy === 'user' && state.userLoc) ? '내 위치' : '지도 중심';
+  }
+
+  function tagsLabel() {
+    return state.tags.map(function (t) { return '‘' + t + '’'; }).join(' ');
   }
 
   /* ---------------- 3. 토스트 / 부트 ---------------- */
@@ -834,9 +991,17 @@ a{color:var(--brand-600)}
     if (state.indoor && it.indoor !== state.indoor) return false;
     if (state.water && !it.water) return false;
     if (state.oper && it.oper !== '운영') return false;
-    if (state.tag) {
-      var ti = PGStore.getTagIndex()[state.tag];
-      if (!ti || !ti[it.id]) return false;
+    if (state.content) {
+      var stc = PGStore.getStats(it.id);
+      var tc = PGStore.getTagItems(it.id);
+      if (!(stc && stc.n > 0) && !(tc && tc.length > 0)) return false;
+    }
+    if (state.tags.length) {
+      var ti = PGStore.getTagIndex();
+      for (var k = 0; k < state.tags.length; k++) {
+        var tm = ti[state.tags[k]];
+        if (!tm || !tm[it.id]) return false;
+      }
     }
     if (state.near) {
       if (haversine(state.near.lat, state.near.lng, it.lat, it.lng) > state.near.r) return false;
@@ -872,10 +1037,14 @@ a{color:var(--brand-600)}
     for (var i = 0; i < filtered.length; i++) filteredIds.add(filtered[i].id);
     updateClusterer();
     updateChips();
-    listLimit = 30;
+    updateQCount();
+    updateEmptyBanner();
+    listLimit = 50;
     if (opts.fit === 'search') {
       if (filtered.length) fitTo(filtered);
     } else if (opts.fit === 'gu') {
+      if (filtered.length) fitTo(filtered);
+    } else if (opts.fit === 'all') {
       if (filtered.length) fitTo(filtered);
     }
     updatePeek();
@@ -909,89 +1078,144 @@ a{color:var(--brand-600)}
     map.setBounds(b, padTop(), 10, padBottom(), 10);
   }
 
-  function updatePeek() {
-    if (!map || !window.kakao) return;
-    var b;
-    try { b = map.getBounds(); } catch (e) { return; }
-    if (!b) return;
-    var sw = b.getSouthWest(), ne = b.getNorthEast();
-    var c = map.getCenter();
-    var clat = c.getLat(), clng = c.getLng();
-    var vis = [];
+  function computeList() {
+    var a = getAnchor();
+    var arr = [];
     for (var i = 0; i < filtered.length; i++) {
       var it = filtered[i];
-      if (it.lat >= sw.getLat() && it.lat <= ne.getLat() && it.lng >= sw.getLng() && it.lng <= ne.getLng()) {
-        it._d = haversine(clat, clng, it.lat, it.lng);
-        vis.push(it);
-      }
+      var d = haversine(a.lat, a.lng, it.lat, it.lng);
+      it._d = d;
+      arr.push({ it: it, d: d });
     }
-    vis.sort(function (a, b2) { return a._d - b2._d; });
-    currentVisible = vis;
+    arr.sort(function (x, y) { return x.d - y.d; });
+    currentList = arr;
+    currentVisible = arr.map(function (x) { return x.it; });
+  }
+
+  function updatePeek() {
+    var n = filtered.length;
+    if (state.listOpen) computeList();
     var pc = $('#peekCount'), ps = $('#peekSub');
-    if (pc) pc.textContent = '이 지역 ' + vis.length.toLocaleString() + '곳';
-    if (ps) ps.textContent = hasActiveFilter()
-      ? ('조건에 맞는 곳 총 ' + filtered.length.toLocaleString() + '곳')
-      : ('서울 전체 ' + ITEMS.length.toLocaleString() + '곳');
+    if (pc) pc.textContent = state.listOpen ? '지도 보기' : ('목록 보기 ' + n.toLocaleString() + '곳');
+    if (ps) {
+      var basis = anchorLabel() + '에서 가까운 순';
+      ps.textContent = state.listOpen
+        ? ('목록 ' + n.toLocaleString() + '곳 · ' + basis)
+        : ((hasActiveFilter() ? '조건에 맞는 곳 ' + n.toLocaleString() + '곳' : '서울 전체 ' + ITEMS.length.toLocaleString() + '곳') + ' · ' + basis);
+    }
     var fa = $('#fitAllBtn');
     if (fa) fa.hidden = !(hasActiveFilter() && filtered.length > 0);
+    updateSortButtons();
     if (state.listOpen) renderList();
   }
 
-  function listRowHtml(it) {
+  function updateSortButtons() {
+    var su = $('#sortUser'), sc = $('#sortCenter');
+    if (!su || !sc) return;
+    su.disabled = !state.userLoc;
+    su.setAttribute('aria-pressed', String(state.sortBy === 'user' && !!state.userLoc));
+    sc.setAttribute('aria-pressed', String(state.sortBy === 'center' || !state.userLoc));
+  }
+
+  function updateQCount() {
+    var el = $('#qCount');
+    if (!el) return;
+    if (!hasActiveFilter()) { el.hidden = true; el.textContent = ''; return; }
+    var n = filtered.length;
+    el.textContent = n.toLocaleString() + '곳';
+    el.hidden = false;
+    el.classList.toggle('zero', n === 0);
+  }
+
+  function updateEmptyBanner() {
+    var el = $('#emptyBanner');
+    if (!el) return;
+    if (filtered.length > 0 || !hasActiveFilter()) { el.hidden = true; el.innerHTML = ''; return; }
+    var title, sub, btn;
+    if (state.tags.length) {
+      title = '아직 제보된 ' + tagsLabel() + ' 놀이터가 없어요';
+      sub = '기구 태그는 다녀온 부모님들이 눌러서 채우는 정보예요. 놀이터를 눌러 기구를 제보해 보세요!';
+      btn = '<button type="button" class="bannerbtn" data-banner="cleartags">기구 태그 지우기</button>';
+    } else if (state.q) {
+      title = '‘' + esc(state.q) + '’ 검색 결과가 없어요';
+      sub = '검색어를 바꾸거나 동네 이름(예: 상계동)으로 찾아보세요.';
+      btn = '<button type="button" class="bannerbtn" data-banner="clearq">검색어 지우기</button>';
+    } else {
+      title = '조건에 맞는 놀이터가 없어요';
+      sub = '필터를 줄이거나 초기화해서 다시 찾아보세요.';
+      btn = '<button type="button" class="bannerbtn" data-banner="reset">필터 초기화</button>';
+    }
+    el.innerHTML = '<div class="eb-ico" aria-hidden="true">🛝</div><div class="eb-text"><b>' + title + '</b><span>' + sub + '</span></div>' + btn;
+    el.hidden = false;
+  }
+
+  function listRowHtml(it, d) {
     var badges = '';
-    if (it.water) badges += '<span class="badge b-water">💧 물놀이</span>';
     badges += '<span class="badge ' + (it.indoor === '실내' ? 'b-indoor' : 'b-out') + '">' + it.indoor + '</span>';
+    if (it.place) badges += '<span class="badge b-place">' + esc(it.place) + '</span>';
+    if (it.water) badges += '<span class="badge b-water">💧 물놀이</span>';
     if (it.oper !== '운영') badges += '<span class="badge b-stop">이용금지</span>';
     if (it.excellent) badges += '<span class="badge b-excellent">우수시설</span>';
     var st = PGStore.getStats(it.id);
-    var rating = st ? '<span>★ ' + (st.sum / st.n).toFixed(1) + ' (' + st.n + ')</span>' : '';
+    var rating = st ? '<span class="lrating">★ ' + (st.sum / st.n).toFixed(1) + ' <i>(' + st.n + ')</i></span>' : '';
     var tags = PGStore.getTagItems(it.id);
-    var tagHtml = (tags && tags.length)
-      ? '<span class="ltag">' + esc(tags.slice(0, 3).join(' · ')) + (tags.length > 3 ? ' +' + (tags.length - 3) : '') + '</span>'
-      : '';
-    var meta = [it.gu, it.dong].filter(Boolean).join(' ') + (it.place ? ' · ' + it.place : '');
+    var tagHtml = '';
+    if (tags && tags.length) {
+      tagHtml = tags.slice(0, 3).map(function (t) { return '<span class="ltag">' + esc(t) + '</span>'; }).join('') +
+        (tags.length > 3 ? '<span class="ltag lmore">+' + (tags.length - 3) + '</span>' : '');
+    }
+    var meta = [it.gu, it.dong].filter(Boolean).join(' ') + (it.addr ? ' · ' + it.addr : '');
     return '<button type="button" class="listrow" data-id="' + esc(it.id) + '">' +
-      '<span class="lname">' + esc(it.name) + '</span>' +
+      '<span class="lrow-top"><span class="lname">' + esc(it.name) + '</span><span class="ldist">' + fmtDist(d) + '</span></span>' +
       '<span class="lmeta">' + esc(meta) + '</span>' +
-      '<span class="lrow2">' + badges + rating + tagHtml +
-      '<span class="ldist">' + fmtDist(it._d) + '</span></span>' +
+      '<span class="lrow2">' + badges + rating + tagHtml + '</span>' +
       '</button>';
   }
 
   function renderList() {
     var rows = $('#listRows');
     if (!rows) return;
-    var vis = currentVisible;
-    if (!vis.length) {
-      var html = '<div class="emptystate"><b>이 지역에 놀이터가 없어요</b>';
-      if (hasActiveFilter() && filtered.length) {
-        html += '조건에 맞는 놀이터 ' + filtered.length.toLocaleString() + '곳이 다른 지역에 있어요.<br>' +
-          '<button type="button" class="linkbtn" data-act="fitall">조건 맞는 곳 전체 보기</button>';
+    var list = currentList;
+    if (!list.length) {
+      var html = '<div class="emptystate">';
+      if (state.tags.length) {
+        html += '<b>아직 제보된 ' + tagsLabel() + ' 놀이터가 없어요</b>' +
+          '기구 정보는 다녀온 부모님들이 직접 남기는 커뮤니티 태그예요.<br>놀이터를 눌러 기구를 제보해 보세요!' +
+          '<br><button type="button" class="estate-btn" data-act="cleartags">기구 태그 지우기</button>';
+      } else if (state.q) {
+        html += '<b>‘' + esc(state.q) + '’ 검색 결과가 없어요</b>검색어를 바꾸거나 동네 이름으로 찾아보세요.' +
+          '<br><button type="button" class="estate-btn" data-act="clearq">검색어 지우기</button>';
       } else if (hasActiveFilter()) {
-        html += '필터를 바꾸거나 검색어를 지워 보세요.';
+        html += '<b>조건에 맞는 놀이터가 없어요</b>필터를 줄이거나 초기화해 보세요.' +
+          '<br><button type="button" class="estate-btn" data-act="reset">필터 초기화</button>';
       } else {
-        html += '지도를 조금 옮기거나 확대해 보세요.';
+        html += '<b>놀이터가 없어요</b>지도를 조금 옮기거나 확대해 보세요.';
       }
       html += '</div>';
       rows.innerHTML = html;
       return;
     }
-    var n = Math.min(listLimit, vis.length);
+    var n = Math.min(listLimit, list.length);
     var parts = [];
-    for (var i = 0; i < n; i++) parts.push(listRowHtml(vis[i]));
-    if (vis.length > n) {
-      parts.push('<button type="button" class="morebtn" data-act="more">더 보기 (' + (vis.length - n).toLocaleString() + '곳 남음)</button>');
+    for (var i = 0; i < n; i++) parts.push(listRowHtml(list[i].it, list[i].d));
+    if (list.length > n) {
+      parts.push('<button type="button" class="morebtn" data-act="more">더 보기 (' + (list.length - n).toLocaleString() + '곳 남음)</button>');
     }
-    parts.push('<p class="listfoot">데이터: 행정안전부 어린이놀이시설 안전관리시스템 · 서울 열린데이터광장 OA-23006 (2026-12-18 기준) · 리뷰·기구 태그는 이 브라우저에 저장돼요.</p>');
+    parts.push('<p class="listfoot">' + esc(anchorLabel()) + '에서 가까운 순 · 데이터: 행정안전부 어린이놀이시설 안전관리시스템 · 서울 열린데이터광장 OA-23006 (2026-12-18 기준) · 리뷰·기구 태그는 이 브라우저에 저장돼요.</p>');
     rows.innerHTML = parts.join('');
   }
 
-  function setListOpen(open) {
+  function setListOpen(open, keepScroll) {
     state.listOpen = !!open;
     var sheet = $('#listSheet');
     sheet.classList.toggle('open', state.listOpen);
     $('#listToggle').setAttribute('aria-expanded', String(state.listOpen));
-    if (state.listOpen) { updatePeek(); renderList(); }
+    if (state.listOpen) {
+      listLimit = 50;
+      var lb = $('#listBody');
+      if (lb && !keepScroll) lb.scrollTop = 0;
+    }
+    updatePeek();
   }
 
   /* ---------------- 5. 지도 · 마커 · 클러스터러 ---------------- */
@@ -1189,7 +1413,7 @@ a{color:var(--brand-600)}
     rv = null; rvFor = null;
     if (selMarker) { selMarker.setMap(null); selMarker = null; }
     setTimeout(function () { if (!state.detailId) sheet.hidden = true; }, 300);
-    if (state.listWasOpen) { state.listWasOpen = false; setListOpen(true); }
+    if (state.listWasOpen) { state.listWasOpen = false; setListOpen(true, true); }
   }
 
   function renderDetail() {
@@ -1200,11 +1424,15 @@ a{color:var(--brand-600)}
     var avg = n ? sum / n : 0;
 
     var badges = '';
-    if (it.water) badges += '<span class="badge b-water">💧 물놀이</span>';
     badges += '<span class="badge ' + (it.indoor === '실내' ? 'b-indoor' : 'b-out') + '">' + it.indoor + '</span>';
+    if (it.place) badges += '<span class="badge b-place">' + esc(it.place) + '</span>';
+    if (it.water) badges += '<span class="badge b-water">💧 물놀이</span>';
     if (it.oper !== '운영') badges += '<span class="badge b-stop">이용금지</span>';
     badges += '<span class="badge b-public">' + esc(it.pub) + '</span>';
     if (it.excellent) badges += '<span class="badge b-excellent">안전 우수시설</span>';
+
+    var anchor = getAnchor();
+    var distText = '📍 ' + anchorLabel() + '에서 ' + fmtDist(haversine(anchor.lat, anchor.lng, it.lat, it.lng));
 
     var addr = [it.addr, it.detail].filter(Boolean).join(' ');
     var subAddr = [it.road && it.jibun ? '지번 ' + it.jibun : '', it.zip ? '우편번호 ' + it.zip : ''].filter(Boolean).join(' · ');
@@ -1224,7 +1452,8 @@ a{color:var(--brand-600)}
     }
 
     var facts = [];
-    facts.push(['주소', esc(addr || '주소 정보 없음') + (subAddr ? '<div class="sub">' + esc(subAddr) + '</div>' : '')]);
+    facts.push(['주소', esc(addr || '주소 정보 없음') + (subAddr ? '<div class="sub">' + esc(subAddr) + '</div>' : '') +
+      (addr ? '<br><button type="button" class="copybtn" data-copy-addr="1">📋 주소 복사</button>' : '')]);
     facts.push(['면적', it.area != null ? (it.area.toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '㎡') : '정보 없음']);
     facts.push(['설치장소', esc(it.place || '정보 없음') + ' · ' + esc(it.pub)]);
     facts.push(['유형', esc(it.indoor) + ' · ' + (it.oper === '운영' ? '운영중' : '이용금지')]);
@@ -1251,12 +1480,13 @@ a{color:var(--brand-600)}
         '<div class="dbadges">' + badges + '</div>' +
         '<h2 class="dtitle" id="dTitle">' + esc(it.name) + '</h2>' +
         '<p class="daddr">' + esc([it.gu, it.dong].filter(Boolean).join(' ')) + (it.addr ? ' · ' + esc(it.addr) : '') + '</p>' +
-        '<div class="drating">' + ratingHtml + '</div>' +
+        '<div class="dmeta"><span class="ddistchip" id="dDist">' + esc(distText) + '</span><div class="drating">' + ratingHtml + '</div></div>' +
       '</div>' +
       '<div class="dactions">' +
         '<button type="button" class="actbtn" id="rvBtn" aria-pressed="false">로드뷰</button>' +
-        '<a class="actbtn" href="' + toUrl + '" target="_blank" rel="noopener">길찾기</a>' +
-        '<a class="actbtn" href="' + mapUrl + '" target="_blank" rel="noopener">카카오맵</a>' +
+        '<button type="button" class="actbtn" id="dSkyBtn" aria-pressed="false">스카이뷰</button>' +
+        '<a class="actbtn primary" href="' + toUrl + '" target="_blank" rel="noopener">🧭 길찾기</a>' +
+        '<a class="actbtn" href="' + mapUrl + '" target="_blank" rel="noopener">🗺 카카오맵</a>' +
       '</div>' +
       '<div class="rvpanel" id="rvPanel" hidden>' +
         '<div class="rvview" id="rvView"></div>' +
@@ -1285,6 +1515,7 @@ a{color:var(--brand-600)}
 
     renderDetailTags();
     renderPhotoPreview();
+    syncSkyButtons();
   }
 
   function reviewHtml(r) {
@@ -1387,10 +1618,35 @@ a{color:var(--brand-600)}
       detailTags = { counts: res.counts, mine: res.mine };
       renderDetailTags();
       toast(res.on ? '‘' + tag + '’ 태그를 추가했어요' : '‘' + tag + '’ 태그를 뺐어요');
-      if (state.tag) applyFilters();
+      if (state.tags.length || state.content) applyFilters();
+      else updateChips();
     } catch (err) {
       toast('태그를 저장하지 못했어요: ' + (err && err.message ? err.message : '오류'));
     }
+  }
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function copyAddress() {
+    if (!detailItem) return;
+    var addr = [detailItem.addr, detailItem.detail].filter(Boolean).join(' ');
+    if (!addr) { toast('복사할 주소가 없어요'); return; }
+    function done() { toast('주소를 복사했어요'); }
+    function fail() { toast('주소를 복사하지 못했어요'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(addr).then(done, function () { if (legacyCopy(addr)) done(); else fail(); });
+    } else if (legacyCopy(addr)) done(); else fail();
   }
 
   function compressImage(file, maxSide, maxChars) {
@@ -1535,24 +1791,18 @@ a{color:var(--brand-600)}
 
   function openPick(kind) {
     pickKind = kind;
-    $('#pickTitle').textContent = kind === 'gu' ? '구 선택' : kind === 'place' ? '설치장소 선택' : '기구 태그 선택';
+    $('#pickTitle').textContent = kind === 'gu' ? '구 선택' : '설치장소 선택';
     var html = '';
     var total = ITEMS.length;
-    var curVal = kind === 'gu' ? state.gu : kind === 'place' ? state.place : state.tag;
-    if (kind === 'gu' || kind === 'place') {
-      var counts = {};
-      ITEMS.forEach(function (it) {
-        var k = kind === 'gu' ? it.gu : it.place;
-        counts[k] = (counts[k] || 0) + 1;
-      });
-      var arr = kind === 'gu' ? DATA.gu : DATA.places;
-      html += pickRow('', kind === 'gu' ? '서울 전체' : '전체 설치장소', total, curVal === '');
-      arr.forEach(function (name) { html += pickRow(name, name, counts[name] || 0, curVal === name); });
-    } else {
-      html += '<p class="picknote" style="margin:0 8px 6px">다녀온 사람들이 남긴 기구 태그예요. 태그가 있는 놀이터만 걸러 볼 수 있어요.</p>';
-      html += pickRow('', '전체 (태그 조건 없음)', total, curVal === '');
-      TAGS.forEach(function (t) { html += pickRow(t, t, PGStore.tagFacilityCount(t), curVal === t); });
-    }
+    var curVal = kind === 'gu' ? state.gu : state.place;
+    var counts = {};
+    ITEMS.forEach(function (it) {
+      var k = kind === 'gu' ? it.gu : it.place;
+      counts[k] = (counts[k] || 0) + 1;
+    });
+    var arr = kind === 'gu' ? DATA.gu : DATA.places;
+    html += pickRow('', kind === 'gu' ? '서울 전체' : '전체 설치장소', total, curVal === '');
+    arr.forEach(function (name) { html += pickRow(name, name, counts[name] || 0, curVal === name); });
     var listEl = $('#pickList');
     listEl.innerHTML = html;
     listEl.scrollTop = 0;
@@ -1576,7 +1826,6 @@ a{color:var(--brand-600)}
     var kind = pickKind;
     if (kind === 'gu') state.gu = val;
     else if (kind === 'place') state.place = val;
-    else if (kind === 'tag') state.tag = val;
     closePick();
     applyFilters({ fit: (kind === 'gu' && val) ? 'gu' : null });
   }
@@ -1591,7 +1840,16 @@ a{color:var(--brand-600)}
       if (q === state.q) return;
       state.q = q;
       applyFilters({ fit: q ? 'search' : null });
-    }, 220);
+    }, 180);
+  }
+
+  function buildTagChips() {
+    var box = $('#chipTags');
+    if (!box) return;
+    box.innerHTML = TAGS.map(function (t) {
+      return '<button type="button" class="chip chip-tag" data-tag="' + esc(t) + '" aria-pressed="false">' +
+        esc(t) + '<span class="chipcount" hidden></span></button>';
+    }).join('');
   }
 
   function updateChips() {
@@ -1602,11 +1860,24 @@ a{color:var(--brand-600)}
     }
     pickChip($('#chipGu'), state.gu || '구 전체', !!state.gu);
     pickChip($('#chipPlace'), state.place || '설치장소', !!state.place);
-    pickChip($('#chipTag'), state.tag || '기구 태그', !!state.tag);
+    var allEl = $('#chipAll');
+    if (allEl) allEl.setAttribute('aria-pressed', String(!hasActiveFilter()));
     $('#chipIndoor').setAttribute('aria-pressed', String(state.indoor === '실내'));
     $('#chipOutdoor').setAttribute('aria-pressed', String(state.indoor === '실외'));
     $('#chipWater').setAttribute('aria-pressed', String(!!state.water));
     $('#chipOper').setAttribute('aria-pressed', String(!!state.oper));
+    $('#chipContent').setAttribute('aria-pressed', String(!!state.content));
+    var cc = PGStore.contentFacilityCount();
+    var ccel = $('#chipContentCount');
+    if (ccel) { ccel.textContent = cc > 0 ? String(cc) : ''; ccel.hidden = !(cc > 0); }
+    $$('#chipTags .chip-tag').forEach(function (b) {
+      var t = b.dataset.tag;
+      var on = state.tags.indexOf(t) >= 0;
+      var c = PGStore.tagFacilityCount(t);
+      b.setAttribute('aria-pressed', String(on));
+      var ce = b.querySelector('.chipcount');
+      if (ce) { ce.textContent = c > 0 ? String(c) : ''; ce.hidden = !(c > 0); }
+    });
     var near = $('#chipNear');
     near.hidden = !state.near;
     if (state.near) near.textContent = '내 주변 ' + (state.near.r >= 1000 ? (state.near.r / 1000) + 'km' : state.near.r + 'm') + ' ✕';
@@ -1615,7 +1886,7 @@ a{color:var(--brand-600)}
 
   function resetFilters() {
     state.q = ''; state.gu = ''; state.place = ''; state.indoor = '';
-    state.water = false; state.oper = false; state.tag = ''; state.near = null;
+    state.water = false; state.oper = false; state.content = false; state.tags = []; state.near = null;
     var q = $('#q');
     if (q) q.value = '';
     $('#qClear').hidden = true;
@@ -1625,13 +1896,20 @@ a{color:var(--brand-600)}
 
   function goNear() {
     var btn = $('#nearBtn');
-    if (!navigator.geolocation) { toast('이 브라우저에서는 위치 기능을 사용할 수 없어요'); return; }
+    if (!navigator.geolocation) {
+      toast('이 브라우저에서는 위치 기능을 쓸 수 없어요 — 지도 중심에서 가까운 순으로 보여드려요');
+      state.sortBy = 'center';
+      setListOpen(true);
+      return;
+    }
     btn.classList.add('busy');
     btn.disabled = true;
     navigator.geolocation.getCurrentPosition(function (pos) {
       btn.classList.remove('busy');
       btn.disabled = false;
       var lat = pos.coords.latitude, lng = pos.coords.longitude;
+      state.userLoc = { lat: lat, lng: lng };
+      state.sortBy = 'user';
       var ll = new kakao.maps.LatLng(lat, lng);
       if (meOverlay) { meOverlay.setMap(null); meOverlay = null; }
       var dot = document.createElement('div');
@@ -1646,33 +1924,45 @@ a{color:var(--brand-600)}
         applyFilters();
         toast('내 주변 1km 안에 놀이터가 없어 3km까지 보여드려요');
       } else {
-        toast('내 주변 1km 안의 놀이터를 보여드려요');
+        toast('내 주변 1km 안의 놀이터를 거리순으로 보여드려요');
       }
       map.setLevel(4, { anchor: ll });
       map.panTo(ll);
+      setListOpen(true);
     }, function (err) {
       btn.classList.remove('busy');
       btn.disabled = false;
-      var msg = '현재 위치를 확인할 수 없어요';
-      if (err && err.code === 1) msg = '위치 권한을 허용해 주세요 (브라우저 설정)';
-      else if (err && err.code === 3) msg = '위치 확인 시간이 초과됐어요';
+      var msg = '위치를 확인할 수 없어요 — 지도 중심에서 가까운 순으로 보여드려요';
+      if (err && err.code === 1) msg = '위치 권한이 없어요 — 지도 중심에서 가까운 순으로 보여드려요';
+      else if (err && err.code === 3) msg = '위치 확인 시간이 초과됐어요 — 지도 중심에서 가까운 순으로 보여드려요';
       toast(msg);
+      state.sortBy = 'center';
+      setListOpen(true);
     }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+  }
+
+  function syncSkyButtons() {
+    var sb = $('#skyBtn'), db = $('#dSkyBtn');
+    if (sb) {
+      sb.setAttribute('aria-pressed', String(isSky));
+      var sp = sb.querySelector('span');
+      if (sp) sp.textContent = isSky ? '일반지도' : '스카이뷰';
+    }
+    if (db) {
+      db.setAttribute('aria-pressed', String(isSky));
+      db.textContent = isSky ? '일반지도' : '스카이뷰';
+    }
   }
 
   function setSky(on) {
     isSky = !!on;
-    var btn = $('#skyBtn');
     if (isSky) {
       // HYBRID = 스카이뷰(항공사진) + 일반지도 라벨
       map.setMapTypeId(kakao.maps.MapTypeId.HYBRID);
-      btn.setAttribute('aria-pressed', 'true');
-      btn.querySelector('span').textContent = '일반지도';
     } else {
       map.setMapTypeId(kakao.maps.MapTypeId.ROADMAP);
-      btn.setAttribute('aria-pressed', 'false');
-      btn.querySelector('span').textContent = '스카이뷰';
     }
+    syncSkyButtons();
     toast(isSky ? '스카이뷰(항공사진)로 전환했어요' : '일반지도로 전환했어요');
   }
 
@@ -1716,20 +2006,28 @@ a{color:var(--brand-600)}
     $('#chips').addEventListener('click', function (e) {
       var b = e.target.closest('.chip');
       if (!b) return;
+      if (b.id === 'chipAll' || b.id === 'chipReset') { resetFilters(); return; }
       if (b.id === 'chipNear') {
         state.near = null;
         if (meOverlay) { meOverlay.setMap(null); meOverlay = null; }
         applyFilters();
         return;
       }
-      if (b.id === 'chipReset') { resetFilters(); return; }
       if (b.dataset.pick) { openPick(b.dataset.pick); return; }
+      if (b.dataset.tag) {
+        var tgName = b.dataset.tag;
+        var idx = state.tags.indexOf(tgName);
+        if (idx >= 0) state.tags.splice(idx, 1); else state.tags.push(tgName);
+        applyFilters({ fit: state.tags.length ? 'all' : null });
+        return;
+      }
       var tg = b.dataset.toggle;
       if (tg === 'indoor') state.indoor = state.indoor === '실내' ? '' : '실내';
       else if (tg === 'outdoor') state.indoor = state.indoor === '실외' ? '' : '실외';
       else if (tg === 'water') state.water = !state.water;
       else if (tg === 'oper') state.oper = !state.oper;
-      applyFilters();
+      else if (tg === 'content') state.content = !state.content;
+      applyFilters({ fit: (tg === 'content' && state.content) ? 'all' : null });
     });
 
     // 지도 조작 버튼
@@ -1745,11 +2043,35 @@ a{color:var(--brand-600)}
       if (row && row.dataset.id) { openDetail(row.dataset.id); return; }
       var act = e.target.closest('[data-act]');
       if (act) {
-        if (act.dataset.act === 'more') { listLimit += 30; renderList(); }
-        else if (act.dataset.act === 'fitall') { fitTo(filtered); }
+        var a = act.dataset.act;
+        if (a === 'more') { listLimit += 50; renderList(); }
+        else if (a === 'fitall') { fitTo(filtered); }
+        else if (a === 'cleartags') { state.tags = []; applyFilters(); }
+        else if (a === 'clearq') { var qe = $('#q'); if (qe) qe.value = ''; $('#qClear').hidden = true; state.q = ''; applyFilters(); }
+        else if (a === 'reset') { resetFilters(); }
       }
     });
     $('#fitAllBtn').addEventListener('click', function () { if (filtered.length) fitTo(filtered); });
+
+    // 거리 정렬 기준 (내 위치 / 지도 중심)
+    $('#sortUser').addEventListener('click', function () {
+      if (!state.userLoc) return;
+      state.sortBy = 'user';
+      updatePeek();
+    });
+    $('#sortCenter').addEventListener('click', function () {
+      state.sortBy = 'center';
+      updatePeek();
+    });
+
+    // 빈 결과 안내 배너
+    $('#emptyBanner').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-banner]');
+      if (!b) return;
+      if (b.dataset.banner === 'cleartags') { state.tags = []; applyFilters(); }
+      else if (b.dataset.banner === 'clearq') { var qe = $('#q'); if (qe) qe.value = ''; $('#qClear').hidden = true; state.q = ''; applyFilters(); }
+      else resetFilters();
+    });
 
     // 상세 시트
     $('#dClose').addEventListener('click', closeDetail);
@@ -1757,6 +2079,8 @@ a{color:var(--brand-600)}
       var t = e.target.closest('button, a');
       if (!t) return;
       if (t.id === 'rvBtn') { toggleRoadview(); return; }
+      if (t.id === 'dSkyBtn') { setSky(!isSky); return; }
+      if (t.dataset.copyAddr) { copyAddress(); return; }
       if (t.dataset.star) { draft.rating = Number(t.dataset.star); updateStarPick(); return; }
       if (t.dataset.tag) { onTagClick(t.dataset.tag); return; }
       if (t.dataset.rmphoto != null) { draft.photos.splice(Number(t.dataset.rmphoto), 1); renderPhotoPreview(); return; }
@@ -1829,7 +2153,9 @@ a{color:var(--brand-600)}
     createMap();
     bindEvents();
     syncTopbarVar();
+    buildTagChips();
     updateChips();
+    updateQCount();
     goSeoul();
     updatePeek();
 
@@ -1861,6 +2187,8 @@ a{color:var(--brand-600)}
     get itemCount() { return ITEMS.length; },
     get filteredCount() { return filtered.length; },
     get visibleCount() { return currentVisible.length; },
+    get listCount() { return currentList.length; },
+    get listTop() { return currentList.slice(0, 3).map(function (x) { return { id: x.it.id, name: x.it.name, d: Math.round(x.d) }; }); },
     get markerCount() { return Object.keys(markerById).length; },
     get markersBuilt() { return markersBuilt; },
     get level() { return map ? map.getLevel() : null; },
