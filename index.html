@@ -189,13 +189,14 @@ a{color:var(--brand-700)}
 
 /* ---------- 내 위치 플로팅 버튼 ---------- */
 .fab{
-  position:absolute; left:12px; bottom:calc(90px + var(--safe-b)); z-index:24;
+  position:absolute; left:12px; bottom:calc(90px + var(--safe-b) + var(--fab-rise, 0px)); z-index:24;
   display:inline-flex; align-items:center; gap:6px; height:50px; padding:0 17px 0 14px;
   border:0; border-radius:999px; background:var(--brand); color:#fff;
   font-size:14px; font-weight:800; letter-spacing:-.01em;
   box-shadow:0 5px 16px rgba(22,163,74,.38), 0 1px 3px rgba(0,0,0,.18);
-  transition:transform .12s, opacity .15s;
+  transition:transform .12s, opacity .15s, bottom .28s cubic-bezier(.2,.8,.2,1);
 }
+#app.sheet-dragging .fab{transition:transform .12s, opacity .15s}
 .fab:active{transform:scale(.96)}
 .fab.busy{opacity:.6}
 .fab[disabled]{opacity:.6}
@@ -237,24 +238,33 @@ a{color:var(--brand-700)}
 
 /* ---------- 하단 목록 시트 (접힌 peek / 펼친 목록) ---------- */
 .listsheet{
-  max-width:560px; height:72px; overflow:hidden; display:flex; flex-direction:column;
+  --peek-h:72px; --open-h:min(64vh, 600px);
+  max-width:560px; height:var(--peek-h); overflow:hidden; display:flex; flex-direction:column;
   transition:height .28s cubic-bezier(.2,.8,.2,1);
 }
-.listsheet.open{height:min(64vh, 600px)}
+.listsheet.open{height:var(--open-h)}
+.listsheet.dragging{transition:none}
 .listpeek{
   flex:0 0 auto; position:relative; display:flex; align-items:center; gap:10px;
   width:100%; height:72px; padding:16px 18px 8px; border:0; background:transparent; text-align:left;
+  touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; cursor:grab;
 }
+.listsheet.dragging .listpeek{cursor:grabbing}
 .listpeek .grip{
   position:absolute; top:8px; left:50%; transform:translateX(-50%);
-  width:38px; height:4px; border-radius:2px; background:var(--line-2);
+  width:44px; height:5px; border-radius:3px; background:var(--line-2);
+  transition:width .18s, background-color .18s;
 }
+.listsheet.dragging .listpeek .grip{width:54px; background:var(--muted)}
 .peektext{flex:1; min-width:0; padding-top:4px}
 .peektext b{display:block; font-size:16.5px; font-weight:800; letter-spacing:-.015em}
 .peeksub{display:block; margin-top:1px; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .peekarrow{flex:0 0 auto; font-size:11px; color:var(--muted); transition:transform .2s}
 .listsheet.open .peekarrow{transform:rotate(180deg)}
-.listbody{flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:0 12px 16px}
+.listbody{flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:0 12px 16px; touch-action:pan-y}
+/* 목록 맨 위(scrollTop 0)에서는 아래로 당기는 제스처를 브라우저 스크롤 대신 시트 드래그로 넘긴다 (위로 밀면 그대로 스크롤) */
+.listbody.at-top{touch-action:pan-down}
+.listsheet.dragging .listbody{overflow-y:hidden}
 .listhead{
   display:flex; align-items:center; justify-content:space-between; gap:8px;
   padding:2px 2px 6px;
@@ -338,7 +348,14 @@ a{color:var(--brand-700)}
   padding-bottom:0; box-shadow:0 -10px 34px rgba(60,45,20,.24);
 }
 .detailsheet.open{transform:none}
+.detailsheet.dragging{transition:none}
 .dhandle{flex:0 0 auto; width:38px; height:4px; border-radius:2px; background:var(--line-2); margin:8px auto 0}
+#detailSheet .dhandle{
+  position:relative; touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none;
+  transition:width .18s, background-color .18s;
+}
+#detailSheet .dhandle::before{content:""; position:absolute; left:-80px; right:-80px; top:-8px; height:44px}
+#detailSheet.dragging .dhandle{width:48px; background:var(--muted); cursor:grabbing}
 .dclose{
   position:absolute; top:10px; right:10px; z-index:3; width:var(--tap); height:var(--tap);
   border:0; border-radius:50%; background:var(--surface-2); color:var(--ink-2);
@@ -543,8 +560,8 @@ a{color:var(--brand-700)}
   .chips{padding-left:0}
   .mapctrls{right:16px}
   .fab{left:16px; bottom:104px}
-  .listsheet{left:16px; right:auto; margin:0; width:390px; max-width:390px; bottom:16px; border-radius:20px; border-bottom:1px solid var(--line); box-shadow:var(--shadow)}
-  .listsheet.open{height:min(70vh, 640px)}
+  .listsheet{left:16px; right:auto; margin:0; width:390px; max-width:390px; bottom:16px; border-radius:20px; border-bottom:1px solid var(--line); box-shadow:var(--shadow); --open-h:min(70vh, 640px)}
+  .listsheet.open{height:var(--open-h)}
   .detailsheet{
     left:auto; right:16px; bottom:16px; width:400px; max-width:400px; margin:0;
     border-radius:22px; border-bottom:1px solid var(--line); max-height:calc(100vh - 32px); box-shadow:var(--shadow);
@@ -1586,6 +1603,274 @@ a{color:var(--brand-700)}
       if (lb && !keepScroll) lb.scrollTop = 0;
     }
     updatePeek();
+    syncFabRise(state.listOpen);
+  }
+
+  /* ---------------- 4b. 하단 시트 드래그(스와이프) 제스처 ---------------- */
+  var FAB_BASE_BOTTOM = 90;   // styles.css의 .fab bottom 기준값(모바일)
+  var FAB_SHEET_GAP = 12;
+
+  function measureListHeights(sheet) {
+    var probe = document.getElementById('listSheetProbe');
+    if (!probe) {
+      probe = document.createElement('div');
+      probe.id = 'listSheetProbe';
+      probe.setAttribute('aria-hidden', 'true');
+      probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;width:0;height:0;left:0;top:0;';
+      sheet.appendChild(probe);
+    }
+    probe.style.height = 'var(--peek-h)';
+    var peek = probe.offsetHeight;
+    probe.style.height = 'var(--open-h)';
+    var open = probe.offsetHeight;
+    probe.style.height = '0';
+    return { peek: peek || 72, open: open || Math.min(window.innerHeight * 0.64, 600) };
+  }
+
+  // 내 위치 버튼이 시트 상단을 따라 움직이도록 --fab-rise(px)를 갱신
+  function setFabRiseForHeight(h) {
+    var rise = Math.round(h + FAB_SHEET_GAP - FAB_BASE_BOTTOM);
+    document.documentElement.style.setProperty('--fab-rise', Math.max(0, rise) + 'px');
+  }
+
+  function syncFabRise(open, h) {
+    var sheet = $('#listSheet');
+    if (!sheet) return;
+    if (typeof h !== 'number') {
+      var hs = measureListHeights(sheet);
+      h = open ? hs.open : hs.peek;
+    }
+    setFabRiseForHeight(h);
+  }
+
+  function eventTime(e) {
+    return (e && e.timeStamp) ? e.timeStamp : performance.now();
+  }
+
+  // 최근 140ms 창에서의 세로 속도(px/ms, +는 아래로)
+  function pointerVelocity(d, t, y) {
+    if (d.lastMoveT && t - d.lastMoveT > 110) return 0; // 손을 멈췄다가 뗀 경우
+    var pts = d.samples;
+    var ref = null;
+    for (var i = 0; i < pts.length; i++) {
+      var age = t - pts[i].t;
+      if (age > 140) continue;   // 너무 오래된 샘플은 버린다
+      if (age < 24) break;       // 24ms 미만의 짧은 구간은 플릭으로 보지 않는다
+      ref = pts[i];
+      break;
+    }
+    if (!ref) return 0;
+    return (y - ref.y) / (t - ref.t);
+  }
+
+  function bindListSheetDrag() {
+    var app = $('#app');
+    var sheet = $('#listSheet');
+    var toggle = $('#listToggle');
+    var body = $('#listBody');
+    if (!app || !sheet || !toggle || !body) return;
+    var drag = null;
+    var suppressClick = false;
+    var suppressTimer = 0;
+
+    function swallowClick() {
+      suppressClick = true;
+      clearTimeout(suppressTimer);
+      suppressTimer = setTimeout(function () { suppressClick = false; }, 150);
+    }
+    // 드래그 직후 브라우저가 만든 click(헤더 토글·목록 행 클릭)을 한 번 삼킨다
+    sheet.addEventListener('click', function (e) {
+      if (!suppressClick) return;
+      suppressClick = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+
+    function begin(e, source) {
+      var hs = measureListHeights(sheet);
+      var rect = sheet.getBoundingClientRect();
+      var t = eventTime(e);
+      drag = {
+        id: e.pointerId, source: source, el: source === 'header' ? toggle : body,
+        startY: e.clientY, startX: e.clientX, startH: rect.height,
+        hs: hs, wasOpen: !!state.listOpen,
+        samples: [{ t: t, y: e.clientY }], lastMoveT: 0,
+        active: false, moved: false, prepared: false
+      };
+    }
+
+    function activate(d) {
+      if (d.active) return;
+      d.active = true;
+      sheet.classList.add('dragging');
+      app.classList.add('sheet-dragging');
+      sheet.style.height = d.startH + 'px';
+      sheet.style.transform = '';
+      try { d.el.setPointerCapture(d.id); } catch (err) { /* ignore */ }
+    }
+
+    function prepareList(d) {
+      if (d.prepared || d.wasOpen) return;
+      d.prepared = true;
+      computeList();
+      listLimit = 50;
+      renderList();
+    }
+
+    function onDown(e, source) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (drag) return;
+      if (source === 'body') {
+        if (!state.listOpen || body.scrollTop > 0) return;
+      }
+      begin(e, source);
+      if (source === 'header') {
+        // 헤더는 누르는 즉시 1:1 추적 준비 (탭이면 click이 그대로 토글)
+        activate(drag);
+      }
+    }
+
+    function onMove(e) {
+      var d = drag;
+      if (!d || e.pointerId !== d.id) return;
+      var t = eventTime(e);
+      var dy = e.clientY - d.startY;
+      var dx = e.clientX - d.startX;
+      if (Math.abs(dy) >= 8 || Math.abs(dx) >= 8) d.moved = true;
+      if (!d.active) {
+        // 목록 본문: 맨 위에서 아래로 당기는 흐름일 때만 시트 드래그로 전환
+        if (dy < 8 || Math.abs(dy) < Math.abs(dx)) return;
+        activate(d);
+      }
+      if (e.cancelable && e.pointerType === 'mouse') e.preventDefault();
+      d.lastMoveT = t;
+      d.samples.push({ t: t, y: e.clientY });
+      if (d.samples.length > 8) d.samples.shift();
+
+      var minH = d.hs.peek, maxH = d.hs.open;
+      var rawH = d.startH - dy;
+      var h, shift = 0;
+      if (rawH > maxH) {
+        h = maxH + Math.min((rawH - maxH) * 0.26, 34);   // 최대 높이 위로는 고무줄 저항
+      } else if (rawH < minH) {
+        h = minH;
+        shift = Math.min((minH - rawH) * 0.22, 12);      // 접힌 높이 아래로는 살짝 따라 내려감
+      } else {
+        h = rawH;
+      }
+      if (!d.wasOpen && h > minH + 10) prepareList(d);
+      sheet.style.height = h + 'px';
+      sheet.style.transform = shift ? ('translateY(' + shift + 'px)') : '';
+      setFabRiseForHeight(h);
+    }
+
+    function resetStyles() {
+      sheet.classList.remove('dragging');
+      app.classList.remove('sheet-dragging');
+      sheet.style.height = '';
+      sheet.style.transform = '';
+    }
+
+    function onUp(e) {
+      var d = drag;
+      if (!d || e.pointerId !== d.id) return;
+      drag = null;
+      if (!d.active) return; // 목록 본문 탭 → 그대로 클릭 진행
+      var t = eventTime(e);
+      var dy = e.clientY - d.startY;
+      var v = pointerVelocity(d, t, e.clientY);
+      resetStyles();
+      if (!d.moved) {
+        // 8px 미만의 탭: 상태는 건드리지 않고 click 토글에 맡긴다
+        syncFabRise(state.listOpen);
+        return;
+      }
+      swallowClick();
+      var open;
+      if (d.wasOpen) {
+        open = !((dy > 70) || (v > 0.3 && dy > 10));
+      } else {
+        open = (dy < -55) || (v < -0.3 && dy < -10);
+      }
+      syncFabRise(open);
+      if (open !== state.listOpen) setListOpen(open, open && d.wasOpen);
+    }
+
+    function onCancel(e) {
+      var d = drag;
+      if (!d || e.pointerId !== d.id) return;
+      drag = null;
+      if (d.active) {
+        resetStyles();
+        syncFabRise(state.listOpen);
+      }
+    }
+
+    toggle.addEventListener('pointerdown', function (e) { onDown(e, 'header'); });
+    body.addEventListener('pointerdown', function (e) { onDown(e, 'body'); });
+    window.addEventListener('pointermove', onMove, { passive: false });
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+
+    // 목록 맨 위에서만 touch-action: pan-down → 아래로 당기면 시트 드래그, 위로 밀면 정상 스크롤
+    function syncAtTop() { body.classList.toggle('at-top', body.scrollTop <= 0); }
+    body.addEventListener('scroll', syncAtTop, { passive: true });
+    syncAtTop();
+  }
+
+  function bindDetailSheetDrag() {
+    var sheet = $('#detailSheet');
+    var handle = sheet ? sheet.querySelector('.dhandle') : null;
+    if (!sheet || !handle) return;
+    var drag = null;
+
+    function resetStyles() {
+      sheet.classList.remove('dragging');
+      sheet.style.transform = '';
+    }
+
+    handle.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (drag || sheet.hidden || !sheet.classList.contains('open')) return;
+      var t = eventTime(e);
+      drag = {
+        id: e.pointerId, startY: e.clientY, startX: e.clientX,
+        samples: [{ t: t, y: e.clientY }], lastMoveT: 0
+      };
+      sheet.classList.add('dragging');
+      try { handle.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    });
+
+    window.addEventListener('pointermove', function (e) {
+      var d = drag;
+      if (!d || e.pointerId !== d.id) return;
+      var t = eventTime(e);
+      var dy = e.clientY - d.startY;
+      if (e.cancelable && e.pointerType === 'mouse') e.preventDefault();
+      d.lastMoveT = t;
+      d.samples.push({ t: t, y: e.clientY });
+      if (d.samples.length > 8) d.samples.shift();
+      var shift = dy > 0 ? Math.min(dy, sheet.offsetHeight) : Math.max(dy * 0.12, -12);
+      sheet.style.transform = 'translateY(' + shift + 'px)';
+    }, { passive: false });
+
+    window.addEventListener('pointerup', function (e) {
+      var d = drag;
+      if (!d || e.pointerId !== d.id) return;
+      drag = null;
+      var dy = e.clientY - d.startY;
+      var v = pointerVelocity(d, eventTime(e), e.clientY);
+      var close = (dy > 80) || (v > 0.3 && dy > 10);
+      resetStyles();
+      if (close) closeDetail();
+    });
+
+    window.addEventListener('pointercancel', function (e) {
+      var d = drag;
+      if (!d || e.pointerId !== d.id) return;
+      drag = null;
+      resetStyles();
+    });
   }
 
   /* ---------------- 5. 지도 · 마커 · 클러스터러 ---------------- */
@@ -2467,6 +2752,7 @@ a{color:var(--brand-700)}
 
     // 하단 목록
     $('#listToggle').addEventListener('click', function () { setListOpen(!state.listOpen); });
+    bindListSheetDrag();
     $('#listRows').addEventListener('click', function (e) {
       var row = e.target.closest('.listrow');
       if (row && row.dataset.id) { openDetail(row.dataset.id); return; }
@@ -2506,6 +2792,7 @@ a{color:var(--brand-700)}
 
     // 상세 시트
     $('#dClose').addEventListener('click', closeDetail);
+    bindDetailSheetDrag();
     $('#dScroll').addEventListener('click', function (e) {
       var t = e.target.closest('button, a');
       if (!t) return;
@@ -2571,7 +2858,7 @@ a{color:var(--brand-700)}
       if (state.detailId) closeDetail();
     });
 
-    window.addEventListener('resize', function () { syncTopbarVar(); updatePeek(); });
+    window.addEventListener('resize', function () { syncTopbarVar(); updatePeek(); syncFabRise(state.listOpen); });
   }
 
   /* ---------------- 10. 시작 ---------------- */
@@ -2589,6 +2876,7 @@ a{color:var(--brand-700)}
     updateQCount();
     goSeoul();
     updatePeek();
+    syncFabRise(false);
 
     buildMarkersAsync(function () {
       var boot = $('#boot');
