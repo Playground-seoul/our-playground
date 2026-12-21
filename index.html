@@ -350,35 +350,92 @@ a{color:var(--brand-700)}
 .detailsheet.open{transform:none}
 .detailsheet.dragging{transition:none}
 .dhandle{flex:0 0 auto; width:38px; height:4px; border-radius:2px; background:var(--line-2); margin:8px auto 0}
+/* 상세 시트 손잡이: 시트 맨 위 전용 30px 스트립(히어로 사진 가로 스와이프와 포인터 충돌 없음) */
 #detailSheet .dhandle{
-  position:relative; touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none;
+  position:relative; flex:0 0 auto; width:100%; height:30px; margin:0; border-radius:0; background:transparent;
+  display:flex; align-items:center; justify-content:center;
+  touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+}
+#detailSheet .dhandle::before{
+  content:""; display:block; width:38px; height:4px; border-radius:2px; background:var(--line-2);
   transition:width .18s, background-color .18s;
 }
-#detailSheet .dhandle::before{content:""; position:absolute; left:-80px; right:-80px; top:-8px; height:44px}
-#detailSheet.dragging .dhandle{width:48px; background:var(--muted); cursor:grabbing}
+#detailSheet.dragging .dhandle{cursor:grabbing}
+#detailSheet.dragging .dhandle::before{width:48px; background:var(--muted)}
 .dclose{
-  position:absolute; top:10px; right:10px; z-index:3; width:var(--tap); height:var(--tap);
-  border:0; border-radius:50%; background:var(--surface-2); color:var(--ink-2);
-  font-size:15px; line-height:1;
+  position:absolute; top:10px; right:10px; z-index:6; width:var(--tap); height:var(--tap);
+  border:1px solid rgba(255,255,255,.5); border-radius:50%;
+  background:rgba(255,253,248,.88); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  color:var(--ink-2); font-size:15px; line-height:1; box-shadow:0 2px 8px rgba(15,23,42,.18);
 }
-.dscroll{overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:8px 18px calc(28px + var(--safe-b))}
+@media (prefers-color-scheme: dark){
+  .dclose{background:rgba(33,30,26,.86); border-color:rgba(255,255,255,.14)}
+}
+.dscroll{overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:0 18px calc(28px + var(--safe-b))}
 
-.dhead{padding-right:44px}
-.dbadges{display:flex; flex-wrap:wrap; gap:5px; margin-bottom:7px}
-.dtitle{margin:0; font-size:21px; font-weight:800; line-height:1.28; letter-spacing:-.025em; word-break:keep-all}
-.daddr{margin:7px 0 0; font-size:13px; color:var(--muted); line-height:1.5; word-break:keep-all}
-.dmeta{display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:9px}
+/* 상세 최상단 히어로 — 리뷰/첨부 사진 갤러리 또는 빈 사진 미리보기 */
+.dhero{position:relative; height:200px; margin:0 -18px 12px; border-radius:0 0 18px 18px; overflow:hidden; background:var(--surface-2); isolation:isolate}
+.dhero::after{content:""; position:absolute; left:0; right:0; bottom:0; height:76px; pointer-events:none; z-index:1;
+  background:linear-gradient(to top, rgba(15,23,42,.34), rgba(15,23,42,0))}
+.dhero.no-photos::after{display:none}
+.hgallery{display:flex; height:100%; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:none;
+  -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; touch-action:pan-x pan-y; background:#1f2937}
+.hgallery::-webkit-scrollbar{display:none}
+.hslide{flex:0 0 100%; width:100%; height:100%; padding:0; margin:0; border:0; display:block; overflow:hidden;
+  background:#1f2937; scroll-snap-align:start; scroll-snap-stop:always}
+.hslide img{width:100%; height:100%; object-fit:cover; display:block; pointer-events:none}
+.hcount{position:absolute; top:10px; left:10px; z-index:3; display:inline-flex; align-items:center; height:26px; padding:0 10px;
+  border-radius:999px; background:rgba(15,23,42,.68); color:#fff; font-size:12px; font-weight:800; letter-spacing:.02em;
+  backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px)}
+.hnav{position:absolute; top:50%; transform:translateY(-50%); z-index:3; width:34px; height:34px; padding:0; border:0;
+  border-radius:50%; background:rgba(15,23,42,.5); color:#fff; font-size:20px; line-height:1;
+  display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px)}
+.hprev{left:8px}
+.hnext{right:8px}
+.hadd{position:absolute; right:10px; bottom:10px; z-index:3; display:inline-flex; align-items:center; justify-content:center;
+  min-height:38px; padding:0 13px; border:1px solid rgba(22,163,74,.35); border-radius:999px;
+  background:rgba(255,253,248,.94); color:var(--brand-700); font-size:12.5px; font-weight:800; white-space:nowrap;
+  box-shadow:0 2px 10px rgba(15,23,42,.22)}
+.hadd:active{transform:scale(.97)}
+.hpreview{position:absolute; inset:0}
+.hillust{width:100%; height:100%; display:block}
+.hrv{position:absolute; inset:0; opacity:0; transition:opacity .35s ease; pointer-events:none; background:#111827}
+.hrv.on{opacity:1}
+.hrv [id^="_box_util"], .hrv [id^="_mm_box"], .hrv [id^="_kakao_copyright"], .hrv [id^="_extra_copyright"]{display:none !important}
+.hcap{position:absolute; left:10px; bottom:12px; z-index:3; display:inline-flex; align-items:center; gap:5px; min-height:30px;
+  padding:0 11px; border-radius:999px; background:rgba(255,253,248,.92); color:var(--ink-2);
+  font-size:11.5px; font-weight:750; white-space:nowrap; box-shadow:0 2px 8px rgba(15,23,42,.14);
+  backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px)}
+.hcap.live{color:var(--brand-700); font-weight:800}
+.hcap.live::before{content:""; width:7px; height:7px; border-radius:50%; background:var(--brand); box-shadow:0 0 0 2px rgba(22,163,74,.18)}
+.hcta{position:absolute; right:10px; bottom:10px; z-index:4; display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  min-height:44px; padding:0 15px; border:0; border-radius:999px; background:var(--brand); color:#fff;
+  font-size:13.5px; font-weight:800; white-space:nowrap; box-shadow:0 5px 16px rgba(22,163,74,.42), 0 1px 3px rgba(15,23,42,.25)}
+.hcta:active{background:var(--brand-600); transform:scale(.98)}
+@media (prefers-color-scheme: dark){
+  .hadd{background:rgba(33,30,26,.9); color:#6ee7b7; border-color:rgba(110,231,183,.3)}
+  .hcap{background:rgba(33,30,26,.88); color:var(--ink-2)}
+  .hcap.live{color:#6ee7b7}
+}
+
+.dhead{padding-right:0}
+.dbadges{display:flex; flex-wrap:wrap; gap:5px; margin-bottom:6px}
+.dtitle{margin:0; font-size:20px; font-weight:800; line-height:1.26; letter-spacing:-.025em; word-break:keep-all}
+.daddr{margin:5px 0 0; font-size:12.5px; color:var(--muted); line-height:1.45; word-break:keep-all}
+.dmeta{display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px}
 .ddistchip{
   display:inline-flex; align-items:center; gap:3px; height:26px; padding:0 10px;
   border-radius:999px; background:var(--brand-50); color:var(--brand-700);
   font-size:12px; font-weight:800; white-space:nowrap;
 }
-.drating{display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted)}
-.drating b{color:var(--ink); font-size:15px}
+.drating{display:flex; align-items:center; gap:5px; font-size:12.5px; color:var(--muted); font-weight:650}
+.drating .rstar{color:var(--star); font-size:14px; line-height:1}
+.drating b{color:var(--ink); font-size:14px; font-weight:800}
+.drating .rcount{color:var(--muted); font-weight:700}
 .stars{color:var(--star); letter-spacing:1px; font-size:15px; white-space:nowrap}
 .stars.small{font-size:12px; letter-spacing:.5px}
 
-.dactions{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; margin:14px 0 4px}
+.dactions{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; margin:10px 0 4px}
 .actbtn{
   display:inline-flex; align-items:center; justify-content:center; gap:6px;
   min-height:46px; padding:0 8px; border:1px solid var(--line-2); border-radius:13px;
@@ -399,6 +456,30 @@ a{color:var(--brand-700)}
 .dsec h3{margin:0 0 9px; font-size:15px; font-weight:800; letter-spacing:-.015em; display:flex; align-items:baseline; gap:6px; flex-wrap:wrap}
 .dsec h3 .hint{font-size:11.5px; font-weight:500; color:var(--muted)}
 .dsec h3 .muted{font-size:12px; font-weight:700; color:var(--muted)}
+
+/* 이 놀이터 기구: 현재 기구 요약 칩 + 체크/제보 토글 그리드 */
+.dequip{padding-top:13px}
+.dequip h3 .eqnum{display:inline-flex; align-items:center; justify-content:center; min-width:30px; height:22px; padding:0 8px;
+  border-radius:999px; background:var(--brand-50); color:var(--brand-700); font-size:11.5px; font-weight:800}
+.eqsum{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px}
+.eqchip{display:inline-flex; align-items:center; gap:4px; min-height:32px; padding:0 11px; border-radius:999px;
+  background:var(--brand-50); color:var(--brand-700); border:1px solid rgba(22,163,74,.24);
+  font-size:13px; font-weight:800; white-space:nowrap}
+.eqchip .eqc{display:inline-flex; align-items:center; justify-content:center; min-width:16px; height:16px; padding:0 4px;
+  border-radius:999px; background:rgba(22,163,74,.16); font-size:10.5px; font-weight:800}
+.eqchip .eqof{padding:1px 5px; border-radius:5px; background:var(--brand); color:#fff; font-size:9.5px; font-weight:800; letter-spacing:.01em}
+.eqempty{margin:0 0 10px; padding:10px 12px; border:1px dashed var(--line-2); border-radius:12px;
+  background:var(--surface-2); color:var(--ink-2); font-size:12.5px; line-height:1.5; word-break:keep-all}
+.eqtoggle{display:flex; align-items:center; justify-content:center; gap:5px; width:100%; min-height:44px; margin:0 0 8px;
+  padding:0 10px; border:1px solid var(--line-2); border-radius:12px; background:var(--surface);
+  color:var(--brand-700); font-size:13px; font-weight:800}
+.eqtoggle:active{background:var(--surface-2)}
+.eqtoggle .eqt-plus{font-size:15px; font-weight:800; line-height:1}
+.eqtoggle .caret{font-size:10px; opacity:.7; margin-left:2px}
+@media (prefers-color-scheme: dark){
+  .dequip h3 .eqnum,.eqchip,.eqtoggle{color:#6ee7b7}
+  .eqchip{border-color:rgba(110,231,183,.28)}
+}
 
 .facts{margin:0; display:grid; grid-template-columns:1fr; gap:0}
 .facts > div{display:grid; grid-template-columns:84px 1fr; gap:8px; padding:7px 0; font-size:13.5px; line-height:1.5}
@@ -426,10 +507,7 @@ a{color:var(--brand-700)}
 .tagchip[aria-pressed="true"] .c{color:#fff; opacity:.9}
 .tagchip:active{transform:scale(.98)}
 
-.photostrip{display:flex; gap:6px; overflow-x:auto; padding:2px 0 4px; margin:0 0 4px; scrollbar-width:none}
-.photostrip::-webkit-scrollbar{display:none}
-.photostrip button{flex:0 0 auto; width:92px; height:92px; padding:0; border:0; border-radius:12px; overflow:hidden; background:var(--surface-2)}
-.photostrip img{width:100%; height:100%; object-fit:cover; display:block}
+.photostrip{display:none}
 
 .review{padding:11px 0; border-bottom:1px solid var(--line)}
 .review:last-child{border-bottom:0}
@@ -468,6 +546,9 @@ a{color:var(--brand-700)}
   min-height:var(--tap); padding:0 13px; border:1px solid var(--line-2); border-radius:12px;
   background:var(--surface); font-size:13px; font-weight:750; cursor:pointer; white-space:nowrap;
 }
+.photobtn.photohint{border-color:var(--brand); background:var(--brand-50); color:var(--brand-700); animation:photoPulse 1s ease-out 0s 2}
+@keyframes photoPulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.55)} 100%{box-shadow:0 0 0 12px rgba(22,163,74,0)}}
+@media (prefers-color-scheme: dark){ .photobtn.photohint{color:#6ee7b7} }
 .photoprev{display:flex; gap:6px; flex-wrap:wrap}
 .photoprev .pv{position:relative; width:68px; height:68px; border-radius:10px; overflow:hidden; background:var(--surface)}
 .photoprev .pv img{width:100%; height:100%; object-fit:cover; display:block}
@@ -542,7 +623,8 @@ a{color:var(--brand-700)}
 }
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){
-  .listsheet,.detailsheet,.picksheet,.toast,.peekarrow,.emptybanner{transition:none; animation:none}
+  .listsheet,.detailsheet,.picksheet,.toast,.peekarrow,.emptybanner,.hrv{transition:none; animation:none}
+  .photobtn.photohint{animation:none; box-shadow:0 0 0 3px rgba(22,163,74,.35)}
   .spinner{animation-duration:2s}
 }
 
@@ -1194,6 +1276,12 @@ a{color:var(--brand-700)}
   var confirmDelId = null;
   var rv = null;
   var rvFor = null;
+  var heroPhotos = [];   // 상세 상단 히어로 갤러리(첨부 중인 사진 + 리뷰 사진)
+  var heroSig = '';
+  var heroRv = null;     // 히어로 로드뷰 미리보기
+  var heroRvFor = null;
+  var heroRvSeq = 0;
+  var heroRvTimer = 0;
 
   var pickKind = '';
   var toastTimer = null;
@@ -2062,6 +2150,7 @@ a{color:var(--brand-700)}
   function closeDetail() {
     var sheet = $('#detailSheet');
     if (!sheet || sheet.hidden) return;
+    teardownHeroRoadview();
     sheet.classList.remove('open');
     state.detailId = null;
     detailItem = null;
@@ -2071,9 +2160,225 @@ a{color:var(--brand-700)}
     if (state.listWasOpen) { state.listWasOpen = false; setListOpen(true, true); }
   }
 
+  function ratingSummaryHtml(n, avg) {
+    return n
+      ? '<span class="rstar" aria-hidden="true">★</span> ' + avg.toFixed(1) + ' <span class="rcount">(' + n + ')</span>'
+      : '<span>아직 리뷰가 없어요</span>';
+  }
+
+  /* ---------------- 6-b. 상세 상단 히어로: 사진 갤러리 / 빈 사진 미리보기 ---------------- */
+  function getOfficialRides(it) {
+    if (!it) return [];
+    if (typeof window.getOfficialRides === 'function') {
+      try {
+        var ext = window.getOfficialRides(it);
+        if (ext && ext.length) return normalizeEquipList(ext);
+      } catch (e) { /* ignore */ }
+    }
+    return (it.rides && it.rides.length) ? it.rides.slice() : [];
+  }
+
+  function currentHeroSig() {
+    var parts = ['d' + draft.photos.length];
+    draft.photos.forEach(function (s, i) { parts.push('D' + i + ':' + s.length + ':' + s.slice(-16)); });
+    detailPhotos.forEach(function (p) { parts.push('R' + p.rid + ':' + p.i); });
+    return parts.join('|');
+  }
+
+  function teardownHeroRoadview() {
+    heroRvSeq++;
+    clearTimeout(heroRvTimer);
+    heroRvTimer = 0;
+    heroRvFor = null;
+    heroRv = null;
+    var mount = document.getElementById('hRvMount');
+    if (mount) { try { mount.innerHTML = ''; } catch (e) { /* ignore */ } }
+  }
+
+  function heroIllustrationSvg() {
+    return '<svg class="hillust" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<defs><linearGradient id="hSky" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#fff8e1"/><stop offset=".58" stop-color="#e8f7ec"/><stop offset="1" stop-color="#c9eed8"/>' +
+      '</linearGradient></defs>' +
+      '<rect width="360" height="200" fill="url(#hSky)"/>' +
+      '<circle cx="298" cy="44" r="22" fill="#fde68a"/><circle cx="298" cy="44" r="14" fill="#fcd34d"/>' +
+      '<g fill="#ffffff" opacity=".9"><ellipse cx="74" cy="42" rx="26" ry="10"/><ellipse cx="94" cy="34" rx="18" ry="9"/>' +
+      '<ellipse cx="206" cy="30" rx="20" ry="8"/><ellipse cx="222" cy="24" rx="13" ry="6"/></g>' +
+      '<path d="M0 144 C60 120 122 132 180 140 C240 148 300 126 360 136 L360 200 L0 200 Z" fill="#bbf7d0"/>' +
+      '<path d="M0 166 C80 150 152 164 222 161 C282 158 322 151 360 158 L360 200 L0 200 Z" fill="#86efac"/>' +
+      '<rect x="36" y="130" width="8" height="38" rx="4" fill="#a16207"/>' +
+      '<circle cx="40" cy="116" r="19" fill="#34d399"/><circle cx="27" cy="127" r="13" fill="#10b981"/><circle cx="53" cy="127" r="13" fill="#10b981"/>' +
+      '<g stroke="#64748b" stroke-width="4" stroke-linecap="round" fill="none">' +
+      '<path d="M124 108 L108 168 M124 108 L142 168 M178 108 L160 168 M178 108 L194 168"/>' +
+      '<path d="M122 108 L180 108"/></g>' +
+      '<g stroke="#94a3b8" stroke-width="2.5"><path d="M138 108 L138 148 M162 108 L162 148"/></g>' +
+      '<rect x="130" y="147" width="40" height="6" rx="3" fill="#f59e0b"/>' +
+      '<g stroke="#64748b" stroke-width="4" stroke-linecap="round" fill="none">' +
+      '<path d="M246 118 L246 166 M262 118 L262 166 M242 118 L266 118"/>' +
+      '<path d="M234 132 L246 132 M234 144 L246 144 M234 156 L246 156"/></g>' +
+      '<path d="M262 122 Q292 128 306 164" stroke="#f59e0b" stroke-width="14" stroke-linecap="round" fill="none"/>' +
+      '<path d="M262 122 Q292 128 306 164" stroke="#fbbf24" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+      '<g fill="#fef3c7"><circle cx="92" cy="182" r="3"/><circle cx="206" cy="184" r="3"/><circle cx="330" cy="180" r="3"/></g>' +
+      '<g fill="#fda4af"><circle cx="70" cy="178" r="2.5"/><circle cx="184" cy="178" r="2.5"/><circle cx="318" cy="174" r="2.5"/></g>' +
+      '</svg>';
+  }
+
+  function buildHeroPhotos() {
+    heroPhotos = [];
+    draft.photos.forEach(function (src, i) { heroPhotos.push({ src: src, draft: true, di: i }); });
+    detailPhotos.forEach(function (p) { heroPhotos.push({ src: p.src, rid: p.rid, i: p.i }); });
+  }
+
+  function renderHero() {
+    var box = document.getElementById('dHero');
+    if (!box || !detailItem) return;
+    buildHeroPhotos();
+    heroSig = currentHeroSig();
+
+    if (heroPhotos.length) {
+      teardownHeroRoadview();
+      box.className = 'dhero has-photos';
+      var n = heroPhotos.length;
+      var slides = heroPhotos.map(function (p, i) {
+        return '<button type="button" class="hslide" data-hphoto="' + i + '" aria-label="사진 크게 보기 (' + (i + 1) + '/' + n + ')">' +
+          '<img src="' + p.src + '" alt="놀이터 사진" loading="' + (i === 0 ? 'eager' : 'lazy') + '"></button>';
+      }).join('');
+      var nav = n > 1
+        ? '<button type="button" class="hnav hprev" data-hnav="-1" aria-label="이전 사진">‹</button>' +
+          '<button type="button" class="hnav hnext" data-hnav="1" aria-label="다음 사진">›</button>'
+        : '';
+      box.innerHTML =
+        '<div class="hgallery" id="hGallery">' + slides + '</div>' + nav +
+        '<span class="hcount" id="hCount">1 / ' + n + '</span>' +
+        '<button type="button" class="hadd" id="hAddPhoto" data-scroll-photo="1">+ 사진 추가</button>';
+      var g = document.getElementById('hGallery');
+      if (g) {
+        var raf = 0;
+        g.addEventListener('scroll', function () {
+          if (raf) return;
+          raf = requestAnimationFrame(function () { raf = 0; updateHeroCount(); });
+        }, { passive: true });
+      }
+      updateHeroCount();
+      return;
+    }
+
+    box.className = 'dhero no-photos';
+    box.innerHTML =
+      '<div class="hpreview" id="hPreview">' +
+        heroIllustrationSvg() +
+        '<div class="hrv" id="hRvMount" aria-hidden="true"></div>' +
+        '<span class="hcap" id="hCap">아직 등록된 사진이 없어요</span>' +
+      '</div>' +
+      '<button type="button" class="hcta" id="hFirstPhoto" data-scroll-photo="1">📷 첫 사진 올리기</button>';
+    scheduleHeroRoadview(detailItem);
+  }
+
+  function refreshHeroIfChanged() {
+    if (!detailItem) return;
+    if (currentHeroSig() !== heroSig) renderHero();
+  }
+
+  function updateHeroCount() {
+    var g = document.getElementById('hGallery'), c = document.getElementById('hCount');
+    if (!g || !c) return;
+    var n = heroPhotos.length || 1;
+    var idx = Math.round(g.scrollLeft / Math.max(1, g.clientWidth)) + 1;
+    if (idx < 1) idx = 1;
+    if (idx > n) idx = n;
+    c.textContent = idx + ' / ' + n;
+  }
+
+  // 빈 사진 히어로: 근처 로드뷰 파노라마가 있으면 작은 미리보기로 얹는다.
+  // (시트를 닫거나 사진이 생기면 teardownHeroRoadview로 DOM·래퍼런스를 정리)
+  function scheduleHeroRoadview(it) {
+    teardownHeroRoadview();
+    if (!it) return;
+    if (!window.kakao || !kakao.maps || !kakao.maps.Roadview || !kakao.maps.RoadviewClient) return;
+    var seq = heroRvSeq, id = it.id;
+    heroRvTimer = setTimeout(function () {
+      if (seq !== heroRvSeq || !detailItem || detailItem.id !== id) return;
+      var client, pos;
+      try {
+        client = new kakao.maps.RoadviewClient();
+        pos = new kakao.maps.LatLng(it.lat, it.lng);
+      } catch (e) { return; }
+      function revealHeroRoadview(seq2, id2, waited) {
+        if (seq2 !== heroRvSeq || !heroRv || heroRvFor !== id2) return;
+        var el = document.getElementById('hRvMount');
+        if (!el) return;
+        var loaded = false, imgs = el.querySelectorAll('img');
+        for (var i = 0; i < imgs.length; i++) {
+          var im = imgs[i];
+          if (im.src && im.src.indexOf('data:') !== 0 && im.complete && im.naturalWidth > 0) { loaded = true; break; }
+        }
+        // 실제 파노라마 타일이 뜨기 전에는 일러스트를 그대로 보여주고, 준비되면 부드럽게 덮는다.
+        if (loaded && waited >= 350) {
+          el.classList.add('on');
+          var cap = document.getElementById('hCap');
+          if (cap) { cap.textContent = '로드뷰 미리보기'; cap.classList.add('live'); }
+          var pv = document.getElementById('hPreview');
+          if (pv) pv.classList.add('has-rv');
+          return;
+        }
+        if (waited >= 7000) { teardownHeroRoadview(); return; }
+        setTimeout(function () { revealHeroRoadview(seq2, id2, waited + 150); }, 150);
+      }
+      function mountPano(panoId) {
+        if (seq !== heroRvSeq || !detailItem || detailItem.id !== id) return;
+        var el = document.getElementById('hRvMount');
+        if (!el) return;
+        try {
+          var vr = new kakao.maps.Roadview(el);
+          heroRv = vr; heroRvFor = id;
+          vr.setPanoId(panoId, pos);
+          revealHeroRoadview(seq, id, 0);
+        } catch (e) { heroRv = null; heroRvFor = null; }
+      }
+      function secondPano(panoId) {
+        if (seq !== heroRvSeq || !detailItem || detailItem.id !== id) return;
+        if (panoId) mountPano(panoId);
+      }
+      try {
+        client.getNearestPanoId(pos, 300, function (panoId) {
+          if (seq !== heroRvSeq || !detailItem || detailItem.id !== id) return;
+          if (panoId) mountPano(panoId);
+          else client.getNearestPanoId(pos, 800, secondPano);
+        });
+      } catch (e) { /* ignore */ }
+    }, 120);
+  }
+
+  function scrollToPhotoPicker() {
+    var btn = document.getElementById('revPhotoBtn');
+    if (!btn) return;
+    try { btn.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    catch (e) { try { btn.scrollIntoView(); } catch (e2) { /* ignore */ } }
+    btn.classList.remove('photohint');
+    void btn.offsetWidth;
+    btn.classList.add('photohint');
+    clearTimeout(scrollToPhotoPicker._t);
+    scrollToPhotoPicker._t = setTimeout(function () { btn.classList.remove('photohint'); }, 2800);
+    try { btn.focus({ preventScroll: true }); } catch (e) { try { btn.focus(); } catch (e2) { /* ignore */ } }
+  }
+
+  function toggleEquipGrid() {
+    var btn = document.getElementById('dEquipToggle');
+    var grid = document.getElementById('dEquipGrid');
+    if (!btn || !grid) return;
+    var open = grid.hidden;
+    grid.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    var caret = btn.querySelector('.caret');
+    if (caret) caret.textContent = open ? '▴' : '▾';
+  }
+
   function renderDetail() {
     var it = detailItem;
     if (!it) return;
+    teardownHeroRoadview();
+    heroSig = '';
+    heroPhotos = [];
     var n = detailReviews.length, sum = 0;
     detailReviews.forEach(function (r) { sum += Number(r.rating) || 0; });
     var avg = n ? sum / n : 0;
@@ -2095,16 +2400,7 @@ a{color:var(--brand-700)}
     var toUrl = 'https://map.kakao.com/link/to/' + navName + ',' + it.lat + ',' + it.lng;
     var mapUrl = 'https://map.kakao.com/link/map/' + navName + ',' + it.lat + ',' + it.lng;
 
-    var ratingHtml = n
-      ? '<span class="stars" aria-hidden="true">' + starsText(avg) + '</span><b>' + avg.toFixed(1) + '</b><span>리뷰 ' + n + '개</span>'
-      : '<span>아직 리뷰가 없어요 — 첫 리뷰를 남겨 주세요</span>';
-
-    var photosHtml = '';
-    if (detailPhotos.length) {
-      photosHtml = '<div class="photostrip" aria-label="리뷰 사진">' + detailPhotos.map(function (p, i) {
-        return '<button type="button" data-photo="' + i + '" aria-label="사진 크게 보기"><img src="' + p.src + '" alt="놀이터 리뷰 사진" loading="lazy"></button>';
-      }).join('') + '</div>';
-    }
+    var ratingHtml = ratingSummaryHtml(n, avg);
 
     var facts = [];
     facts.push(['주소', esc(addr || '주소 정보 없음') + (subAddr ? '<div class="sub">' + esc(subAddr) + '</div>' : '') +
@@ -2131,12 +2427,22 @@ a{color:var(--brand-700)}
     }
 
     $('#dScroll').innerHTML =
+      '<div class="dhero" id="dHero"></div>' +
       '<div class="dhead">' +
         '<div class="dbadges">' + badges + '</div>' +
         '<h2 class="dtitle" id="dTitle">' + esc(it.name) + '</h2>' +
-        '<p class="daddr">' + esc([it.gu, it.dong].filter(Boolean).join(' ')) + (it.addr ? ' · ' + esc(it.addr) : '') + '</p>' +
+        '<p class="daddr">' + esc([it.gu, it.dong].filter(Boolean).join(' ')) + '</p>' +
         '<div class="dmeta"><span class="ddistchip" id="dDist">' + esc(distText) + '</span><div class="drating">' + ratingHtml + '</div></div>' +
       '</div>' +
+      '<section class="dsec dequip" id="dEquipSec">' +
+        '<h3><span>이 놀이터 기구</span> <span class="eqnum" id="dEquipCount" hidden></span></h3>' +
+        '<div class="eqsum" id="dEquipSummary"></div>' +
+        '<p class="eqempty" id="dEquipEmpty" hidden>아직 제보된 기구가 없어요 — 다녀오셨다면 아래에서 눌러 주세요!</p>' +
+        '<button type="button" class="eqtoggle" id="dEquipToggle" aria-expanded="true" aria-controls="dEquipGrid">' +
+          '<span class="eqt-plus" aria-hidden="true">+</span> 기구 체크/제보 <span class="caret" aria-hidden="true">▴</span>' +
+        '</button>' +
+        '<div id="dEquipGrid"><div class="tagchips" id="dTags"></div></div>' +
+      '</section>' +
       '<div class="dactions">' +
         '<button type="button" class="actbtn" id="rvBtn" aria-pressed="false">로드뷰</button>' +
         '<button type="button" class="actbtn" id="dSkyBtn" aria-pressed="false">스카이뷰</button>' +
@@ -2147,9 +2453,7 @@ a{color:var(--brand-700)}
         '<div class="rvview" id="rvView"></div>' +
         '<p class="rvmsg" id="rvMsg"></p>' +
       '</div>' +
-      '<div id="dPhotoStrip">' + photosHtml + '</div>' +
-      '<section class="dsec"><h3>기본 정보</h3>' + factsHtml + '</section>' +
-      '<section class="dsec"><h3>놀이기구 <span class="hint">다녀온 사람들이 남긴 태그 · 눌러서 더하기</span></h3><div class="tagchips" id="dTags"></div></section>' +
+      '<section class="dsec" id="dFactSec"><h3>기본 정보</h3>' + factsHtml + '</section>' +
       '<section class="dsec" id="dReviewSec">' +
         '<h3>리뷰 <span class="muted" id="dRevCount">' + n + '개</span></h3>' +
         '<div id="dReviewList">' + reviewsHtml + '</div>' +
@@ -2160,7 +2464,7 @@ a{color:var(--brand-700)}
           '<textarea id="revBody" maxlength="500" placeholder="놀이터는 어땠나요? 기구·그늘·바닥 등 도움이 될 정보를 남겨 주세요. (최대 500자)"></textarea>' +
           '<div class="revrow">' +
             '<input type="text" id="revNick" maxlength="20" placeholder="닉네임 (선택)" value="' + esc(PGStore.getUser().nick || '') + '" autocomplete="nickname">' +
-            '<label class="photobtn">사진 추가<input type="file" id="revPhoto" accept="image/*" multiple hidden></label>' +
+            '<label class="photobtn" id="revPhotoBtn" tabindex="-1">사진 추가<input type="file" id="revPhoto" accept="image/*" multiple hidden></label>' +
           '</div>' +
           '<div class="photoprev" id="revPhotoPrev"></div>' +
           '<button type="submit" class="submitbtn" id="revSubmit">리뷰 등록</button>' +
@@ -2168,6 +2472,7 @@ a{color:var(--brand-700)}
       '</section>' +
       '<p class="dsource">출처: 행정안전부 어린이놀이시설 안전관리시스템 · 서울 열린데이터광장 OA-23006 (2026-12-18 기준). 리뷰·기구 태그는 지금은 이 브라우저에만 저장돼요.</p>';
 
+    renderHero();
     renderDetailTags();
     renderPhotoPreview();
     syncSkyButtons();
@@ -2212,6 +2517,50 @@ a{color:var(--brand-700)}
       return '<button type="button" class="tagchip" data-tag="' + esc(t) + '" aria-pressed="' + on + '">' +
         esc(t) + (c ? '<span class="c">' + c + '</span>' : '') + '</button>';
     }).join('');
+    renderEquipSummary();
+  }
+
+  // 이 놀이터에 지금 있는 기구: 커뮤니티 제보 태그 + 공식 기구(rides/getOfficialRides) + 공식 물놀이
+  function presentEquipList() {
+    if (!detailItem) return [];
+    var counts = detailTags.counts || {};
+    var official = {};
+    getOfficialRides(detailItem).forEach(function (k) { official[k] = true; });
+    if (detailItem.water) official['물놀이'] = true;
+    var out = [], seen = {};
+    TAGS.forEach(function (t) {
+      if ((counts[t] || 0) > 0 || official[t]) {
+        out.push({ name: t, count: counts[t] || 0, official: !!official[t] });
+        seen[t] = true;
+      }
+    });
+    Object.keys(official).forEach(function (k) {
+      if (seen[k]) return;
+      var g = EQUIP_BY_KEY[k];
+      out.push({ name: g ? g.label : k, count: 0, official: true });
+      seen[k] = true;
+    });
+    return out;
+  }
+
+  function renderEquipSummary() {
+    var sum = $('#dEquipSummary'), cntEl = $('#dEquipCount'), empty = $('#dEquipEmpty');
+    if (!sum) return;
+    var list = presentEquipList();
+    if (cntEl) { cntEl.textContent = list.length ? list.length + '개' : ''; cntEl.hidden = !list.length; }
+    if (list.length) {
+      sum.innerHTML = list.map(function (e) {
+        return '<span class="eqchip" data-eqchip="' + esc(e.name) + '">' + esc(e.name) +
+          (e.count > 1 ? '<span class="eqc">' + e.count + '</span>' : '') +
+          (e.official ? '<span class="eqof">공식</span>' : '') + '</span>';
+      }).join('');
+      sum.hidden = false;
+      if (empty) empty.hidden = true;
+    } else {
+      sum.innerHTML = '';
+      sum.hidden = true;
+      if (empty) empty.hidden = false;
+    }
   }
 
   function renderPhotoPreview() {
@@ -2229,11 +2578,7 @@ a{color:var(--brand-700)}
     detailReviews.forEach(function (r) { sum += Number(r.rating) || 0; });
     var avg = n ? sum / n : 0;
     var el = $('.drating');
-    if (el) {
-      el.innerHTML = n
-        ? '<span class="stars" aria-hidden="true">' + starsText(avg) + '</span><b>' + avg.toFixed(1) + '</b><span>리뷰 ' + n + '개</span>'
-        : '<span>아직 리뷰가 없어요 — 첫 리뷰를 남겨 주세요</span>';
-    }
+    if (el) el.innerHTML = ratingSummaryHtml(n, avg);
     var c = $('#dRevCount');
     if (c) c.textContent = n + '개';
     var list = $('#dReviewList');
@@ -2246,14 +2591,7 @@ a{color:var(--brand-700)}
     detailReviews.forEach(function (r) {
       (r.photos || []).forEach(function (src, i) { detailPhotos.push({ src: src, rid: r.id, i: i }); });
     });
-    var ps = $('#dPhotoStrip');
-    if (ps) {
-      ps.innerHTML = detailPhotos.length
-        ? '<div class="photostrip" aria-label="리뷰 사진">' + detailPhotos.map(function (p, i) {
-            return '<button type="button" data-photo="' + i + '" aria-label="사진 크게 보기"><img src="' + p.src + '" alt="놀이터 리뷰 사진" loading="lazy"></button>';
-          }).join('') + '</div>'
-        : '';
-    }
+    refreshHeroIfChanged();
   }
 
   function updateStarPick() {
@@ -2798,10 +3136,31 @@ a{color:var(--brand-700)}
       if (!t) return;
       if (t.id === 'rvBtn') { toggleRoadview(); return; }
       if (t.id === 'dSkyBtn') { setSky(!isSky); return; }
+      if (t.id === 'dEquipToggle') { toggleEquipGrid(); return; }
+      if (t.dataset.scrollPhoto) { scrollToPhotoPicker(); return; }
+      if (t.dataset.hnav) {
+        var gal = document.getElementById('hGallery');
+        if (gal) {
+          var dir = Number(t.dataset.hnav) || 1;
+          try { gal.scrollBy({ left: dir * gal.clientWidth, behavior: 'smooth' }); }
+          catch (err) { gal.scrollLeft += dir * gal.clientWidth; }
+        }
+        return;
+      }
+      if (t.dataset.hphoto != null) {
+        var hp = heroPhotos[Number(t.dataset.hphoto)];
+        if (hp) openLightbox(hp.src);
+        return;
+      }
       if (t.dataset.copyAddr) { copyAddress(); return; }
       if (t.dataset.star) { draft.rating = Number(t.dataset.star); updateStarPick(); return; }
       if (t.dataset.tag) { onTagClick(t.dataset.tag); return; }
-      if (t.dataset.rmphoto != null) { draft.photos.splice(Number(t.dataset.rmphoto), 1); renderPhotoPreview(); return; }
+      if (t.dataset.rmphoto != null) {
+        draft.photos.splice(Number(t.dataset.rmphoto), 1);
+        renderPhotoPreview();
+        refreshHeroIfChanged();
+        return;
+      }
       if (t.dataset.photo != null) {
         var p = detailPhotos[Number(t.dataset.photo)];
         if (p) openLightbox(p.src);
@@ -2832,6 +3191,7 @@ a{color:var(--brand-700)}
           var dataUrl = await compressImage(files[i], 1024, 110000);
           draft.photos.push(dataUrl);
           renderPhotoPreview();
+          refreshHeroIfChanged();
         } catch (err) { toast('사진을 읽지 못했어요'); }
       }
     });
@@ -2858,7 +3218,7 @@ a{color:var(--brand-700)}
       if (state.detailId) closeDetail();
     });
 
-    window.addEventListener('resize', function () { syncTopbarVar(); updatePeek(); syncFabRise(state.listOpen); });
+    window.addEventListener('resize', function () { syncTopbarVar(); updatePeek(); syncFabRise(state.listOpen); updateHeroCount(); });
   }
 
   /* ---------------- 10. 시작 ---------------- */
@@ -2937,6 +3297,15 @@ a{color:var(--brand-700)}
       };
     },
     get detailId() { return state.detailId; },
+    get hero() {
+      var box = document.getElementById('dHero');
+      if (!box) return null;
+      return {
+        mode: box.className, photos: heroPhotos.length, roadview: !!heroRv,
+        count: (document.getElementById('hCount') || {}).textContent || '',
+        cap: (document.getElementById('hCap') || {}).textContent || ''
+      };
+    },
     get reviews() { return detailItem ? detailReviews.slice() : []; },
     get tags() { return detailItem ? { counts: detailTags.counts, mine: detailTags.mine } : null; },
     get filteredIds() { return Array.from(filteredIds); },
