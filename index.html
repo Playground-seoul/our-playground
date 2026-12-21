@@ -107,6 +107,36 @@ a{color:var(--brand-700)}
   background:var(--surface-2); color:var(--muted); font-size:14px; line-height:1;
 }
 
+/* ---------- 기구 키워드 검색 안내 필 (🔎 기구 태그 검색: 그네 (1곳)) ---------- */
+.qmatch{
+  pointer-events:auto; display:flex; align-items:center; flex-wrap:wrap; gap:4px 6px;
+  margin:0 12px; padding:4px 5px 4px 11px; min-height:34px;
+  border:1px solid rgba(22,163,74,.28); border-radius:12px; background:var(--brand-50);
+  color:var(--brand-700); font-size:12.5px; font-weight:750; line-height:1.35;
+  animation:bannerIn .18s ease-out;
+}
+.qmatch[hidden]{display:none}
+.qm-main{display:inline-flex; align-items:center; gap:4px; flex:1 1 auto; min-width:0; flex-wrap:wrap}
+.qm-ico{font-size:13px; line-height:1}
+.qm-text{min-width:0; word-break:keep-all}
+.qm-name{font-weight:900; color:var(--ink)}
+.qm-count{font-weight:800; white-space:nowrap}
+.qm-count.zero{color:var(--danger)}
+.qm-actions{display:inline-flex; align-items:center; gap:4px; margin-left:auto; flex:0 0 auto}
+.qm-btn{
+  display:inline-flex; align-items:center; justify-content:center; min-height:30px; padding:0 10px;
+  border:0; border-radius:999px; background:var(--surface); color:var(--brand-700);
+  font-size:12px; font-weight:800; line-height:1; white-space:nowrap; box-shadow:0 1px 3px rgba(80,60,25,.12);
+}
+.qm-btn:active{transform:scale(.97)}
+.qm-btn.ghost{background:transparent; color:var(--muted); box-shadow:none; padding:0 8px}
+@media (prefers-color-scheme: dark){
+  .qmatch{border-color:rgba(110,231,183,.28); color:#6ee7b7}
+  .qm-name{color:var(--ink)}
+  .qm-count.zero{color:#fca5a5}
+  .qm-btn{color:#6ee7b7}
+}
+
 .chips{
   display:flex; align-items:center; gap:7px; overflow-x:auto; pointer-events:auto;
   padding:2px 12px 6px; scrollbar-width:none; -webkit-overflow-scrolling:touch;
@@ -188,6 +218,13 @@ a{color:var(--brand-700)}
   flex:0 0 auto; min-height:40px; padding:0 12px; border:0; border-radius:10px;
   background:var(--brand); color:#fff; font-size:12.5px; font-weight:800; white-space:nowrap;
 }
+.eb-link{
+  display:inline-block; margin-top:5px; padding:3px 0; border:0; background:none;
+  color:var(--brand-700); font-size:12px; font-weight:800; line-height:1.4; text-align:left;
+  text-decoration:underline; text-underline-offset:2px; word-break:keep-all;
+}
+@media (prefers-color-scheme: dark){ .eb-link{color:#6ee7b7} }
+.estate-link{margin-top:10px}
 
 /* ---------- 시트 공통 ---------- */
 .sheet{
@@ -502,6 +539,7 @@ a{color:var(--brand-700)}
 @media (min-width: 900px){
   .topbar{max-width:560px; right:auto; left:16px; padding-top:calc(var(--safe-t) + 14px)}
   .searchrow{padding:0}
+  .qmatch{margin:0}
   .chips{padding-left:0}
   .mapctrls{right:16px}
   .fab{left:16px; bottom:104px}
@@ -526,11 +564,12 @@ a{color:var(--brand-700)}
     <div class="searchrow">
       <form class="searchbox" id="searchForm" role="search" autocomplete="off">
         <svg class="ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.6-3.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <input id="q" type="search" inputmode="search" enterkeyhint="search" placeholder="놀이터·동네·주소 검색" aria-label="놀이터 검색" maxlength="40" autocomplete="off">
+        <input id="q" type="search" inputmode="search" enterkeyhint="search" placeholder="놀이터·동네·기구(그네, 집라인) 검색" aria-label="놀이터·기구 검색" maxlength="40" autocomplete="off">
         <span class="qcount" id="qCount" aria-live="polite" hidden></span>
         <button type="button" id="qClear" class="qclear" aria-label="검색어 지우기" hidden>✕</button>
       </form>
     </div>
+    <div class="qmatch" id="qMatch" role="status" aria-live="polite" hidden></div>
     <div class="chips" id="chips" role="toolbar" aria-label="놀이터 필터">
       <button type="button" class="chip chip-all" id="chipAll" aria-pressed="true">전체</button>
       <button type="button" class="chip chip-reset" id="chipReset" hidden>초기화</button>
@@ -640,6 +679,190 @@ a{color:var(--brand-700)}
   var TAG_SET = {};
   TAGS.forEach(function (t) { TAG_SET[t] = true; });
 
+  /* =====================================================================
+     0-b. 기구 키워드 사전 (검색창 통합 기구 검색)
+     ---------------------------------------------------------------------
+     · 검색창에 '그네·집라인·짚라인·미끄럼·퐁퐁·물놀이…'를 치면 일반 텍스트가
+       아니라 '기구 태그'로 찾는다. (이름에 우연히 같은 글자가 있어도 태그가
+       없으면 기본 결과에서 제외하고, 필요하면 빈 결과 안내에서 이름 검색 링크 제공)
+     · 커뮤니티 태그 14종(pgw.v1.tags.*) + 확장 기구(트램펄린·모래놀이: 아직
+       태그 버튼은 없지만 공식 기구 데이터가 붙으면 바로 검색됨)
+     · 공식 물놀이 플래그(water)는 builtin 으로 함께 매칭
+     · 나중에 getRide4 공식 기구가 붙을 때 읽는 형태:
+         window.PG_DATA.rides = { "<시설id>": ["그네", "미끄럼틀", ...] }
+         또는 PG_DATA.fields 에 'rides'/'equipment' 가 있고 각 행이 배열/문자열
+         또는 window.PG_RIDES / window.PG_EQUIPMENT = 같은 매핑
+       값은 한글 태그명·공식 코드(D001~D094)·기구명·객체({rideStylCd, rideStylCdNm}) 모두 허용.
+     ===================================================================== */
+  var EQUIP_GROUPS = [
+    { key: '그네', label: '그네', tag: true, loose: '그네', official: ['D001'],
+      aliases: ['그네', '유아그네', '아기그네', '그네뛰기', '그네놀이', '스윙', 'swing'] },
+    { key: '미끄럼틀', label: '미끄럼틀', tag: true, loose: '미끄럼', official: ['D002'],
+      aliases: ['미끄럼틀', '미끄럼', '미끄럼대', '미끄럼판', '미끄럼틀대', '슬라이드', '슬라이딩', 'slide'] },
+    { key: '조합놀이대', label: '조합놀이대', tag: true, loose: '조합', official: ['D009'],
+      aliases: ['조합놀이대', '조합놀이기구', '조합놀이시설', '조합놀이', '조합기구', '조합', '복합놀이대',
+        '복합놀이기구', '복합놀이시설', '콤비놀이대', '콤보놀이대', 'playset', 'combo'] },
+    { key: '집라인', label: '집라인', tag: true, loose: '집라인', official: ['D004'],
+      aliases: ['집라인', '짚라인', '집라인대', '짚라인대', '지프라인', '지퍼라인', '케이블웨이', '케이블라이드',
+        'zipline', 'zipwire', '공중놀이기구'] },
+    { key: '회전놀이기구', label: '회전놀이기구', tag: true, loose: '회전', official: ['D005'],
+      aliases: ['회전놀이기구', '회전놀이', '회전기구', '회전대', '회전목마', '회전그네', '회전놀이대', '회전',
+        'carousel', 'merrygoround', 'spinner'] },
+    { key: '흔들놀이기구', label: '흔들놀이기구', tag: true, loose: '흔들', official: ['D006'],
+      aliases: ['흔들놀이기구', '흔들놀이', '흔들기구', '흔들놀이대', '흔들말', '흔들목마', '흔들대', '흔들의자', '흔들',
+        'rocker', 'springrider'] },
+    { key: '정글짐', label: '정글짐', tag: true, loose: '정글', official: ['D003'],
+      aliases: ['정글짐', '정글', '정글놀이', '정글짐대', 'junglegym', 'climbingframe'] },
+    { key: '오르는기구', label: '오르는기구', tag: true, loose: '오르는', official: ['D007'],
+      aliases: ['오르는기구', '오르는놀이기구', '오르기기구', '오르기', '오르는놀이', '오르는', '오르기놀이',
+        '클라이밍', '클라이밍기구', '암벽', '암벽오르기', '암벽등반', 'climbing'] },
+    { key: '건너는기구', label: '건너는기구', tag: true, loose: '건너는', official: ['D008'],
+      aliases: ['건너는기구', '건너는놀이기구', '건너기기구', '건너는놀이', '건너기놀이', '건너기', '건너는',
+        '구름다리', '징검다리', '건너기대'] },
+    { key: '철봉', label: '철봉', tag: true, loose: '철봉', official: ['D020'],
+      aliases: ['철봉', '철봉대', '턱걸이', '턱걸이대', 'pullup', 'chinup', 'horizontalbar'] },
+    { key: '평균대', label: '평균대', tag: true, loose: '평균대', official: ['D022'],
+      aliases: ['평균대', '평균대기구', '평균대놀이', 'balancebeam'] },
+    { key: '물놀이', label: '물놀이', tag: true, loose: '물놀이',
+      aliases: ['물놀이', '물놀이터', '물놀이장', '물놀이형', '물놀이시설', '물놀이대', '물놀이기구', '바닥분수',
+        '분수', '분수대', '워터파크', 'waterplay', 'splashpad', 'fountain'],
+      builtin: function (it) { return !!it.water; } },
+    { key: '그늘·벤치', label: '그늘·벤치', tag: true, loose: '그늘',
+      aliases: ['그늘·벤치', '그늘벤치', '그늘', '벤치', '그늘막', '그늘쉼터', '벤치쉼터', '파고라', '파라솔', 'shade', 'bench'] },
+    { key: '화장실', label: '화장실', tag: true, loose: '화장실',
+      aliases: ['화장실', '공중화장실', '간이화장실', '화장실있음', 'toilet', 'restroom', 'bathroom'] },
+    // 확장 기구: 커뮤니티 태그 14종에는 없지만 자주 찾는 말. 공식 기구(rides) 데이터가 붙으면 바로 검색된다.
+    { key: '트램펄린', label: '트램펄린', tag: false, loose: '트램펄린',
+      aliases: ['트램펄린', '트램폴린', '트램펄린대', '퐁퐁', '퐁퐁이', '방방', '방방이', '점핑', '점핑매트', 'trampoline'] },
+    { key: '모래놀이', label: '모래놀이', tag: false, loose: '모래놀이', official: ['D091'],
+      aliases: ['모래놀이터', '모래놀이', '모래놀이장', '모래놀이시설', '모래놀이대', '모래밭', '모래', 'sandbox', 'sand'] }
+  ];
+  var EQUIP_BY_KEY = {};
+  var EQUIP_ALIAS = {};
+  var OFFICIAL_EQUIP = {};
+  function aliasKey(s) {
+    return String(s == null ? '' : s).toLowerCase()
+      .replace(/[\s\u00a0·・\-_\/\\.,;:()\[\]{}'"`~!?]+/g, '');
+  }
+  EQUIP_GROUPS.forEach(function (g) {
+    EQUIP_BY_KEY[g.key] = g;
+    (g.aliases || []).concat([g.label]).forEach(function (a) {
+      var k = aliasKey(a);
+      if (k) EQUIP_ALIAS[k] = g;
+    });
+    (g.official || []).forEach(function (c) { OFFICIAL_EQUIP[String(c).toUpperCase()] = g; });
+  });
+  // '그네놀이터' '집라인있는곳' '집라인 공원' 같은 말에서 기구 이름만 남기기 위한 꼬리말
+  var EQUIP_SUFFIXES = ['가있는놀이터', '이있는놀이터', '있는놀이터', '가있는공원', '이있는공원', '있는공원',
+    '가있는곳', '이있는곳', '있는곳에', '있는곳', '있는', '있음', '있어', '놀이공원', '놀이터', '놀이방', '공원',
+    '곳에', '곳', '중에', '중', '근처에', '근처', '에서', '에', '은', '는', '이', '가', '도', '만', '과', '와', '랑', '좀', '요']
+    .sort(function (a, b) { return b.length - a.length; });
+  var EQUIP_FILLERS = {};
+  ['놀이터', '놀이방', '놀이공원', '공원', '있는', '있는곳', '있는곳에', '있어요', '있음', '있고', '곳', '곳에',
+    '근처', '근처에', '포함', '포함된', '포함한', '가진', '가진곳', '좀', '만', '찾기', '찾아줘', '검색', '검색해줘']
+    .forEach(function (k) { EQUIP_FILLERS[aliasKey(k)] = true; });
+
+  function matchEquipToken(tok) {
+    if (!tok) return null;
+    var cur = aliasKey(tok);
+    if (!cur) return null;
+    if (EQUIP_ALIAS[cur]) return EQUIP_ALIAS[cur];
+    for (var step = 0; step < 4; step++) {
+      var stripped = false;
+      for (var i = 0; i < EQUIP_SUFFIXES.length; i++) {
+        var suf = EQUIP_SUFFIXES[i];
+        if (cur.length > suf.length && cur.slice(cur.length - suf.length) === suf) {
+          cur = cur.slice(0, cur.length - suf.length);
+          stripped = true;
+          if (EQUIP_ALIAS[cur]) return EQUIP_ALIAS[cur];
+          break;
+        }
+      }
+      if (!stripped) break;
+    }
+    return null;
+  }
+
+  function isFillerToken(tok) {
+    var k = aliasKey(tok);
+    if (!k) return true;
+    if (EQUIP_FILLERS[k]) return true;
+    var cur = k;
+    for (var step = 0; step < 3; step++) {
+      var stripped = false;
+      for (var i = 0; i < EQUIP_SUFFIXES.length; i++) {
+        var suf = EQUIP_SUFFIXES[i];
+        if (cur.length > suf.length && cur.slice(cur.length - suf.length) === suf) {
+          cur = cur.slice(0, cur.length - suf.length);
+          stripped = true;
+          break;
+        }
+      }
+      if (EQUIP_FILLERS[cur]) return true;
+      if (!stripped) break;
+    }
+    return false;
+  }
+
+  // 검색어 → { equips:[기구 그룹...], rest:[남은 일반 검색어...] }
+  function parseEquipQuery(q) {
+    var raw = String(q == null ? '' : q).trim();
+    var out = { raw: raw, equips: [], rest: [] };
+    if (!raw) return null;
+    var toks = raw.toLowerCase().split(/\s+/).filter(Boolean);
+    for (var i = 0; i < toks.length; i++) {
+      var g = matchEquipToken(toks[i]);
+      if (g) { if (out.equips.indexOf(g) < 0) out.equips.push(g); continue; }
+      if (isFillerToken(toks[i])) continue;
+      out.rest.push(toks[i]);
+    }
+    return out;
+  }
+
+  // getRide4 등 미래의 공식 기구 데이터(문자열/배열/객체/코드)를 기구 key 배열로 정리
+  function normalizeEquipList(v, out, depth) {
+    out = out || []; depth = depth || 0;
+    if (v == null || depth > 3) return out;
+    function push(g) { if (g && out.indexOf(g.key) < 0) out.push(g.key); }
+    if (typeof v === 'string') {
+      var s = v.trim();
+      if (!s) return out;
+      if (/[,;\/|]/.test(s)) {
+        s.split(/[,;\/|]+/).forEach(function (x) { normalizeEquipList(x, out, depth + 1); });
+        return out;
+      }
+      var code = s.toUpperCase();
+      if (OFFICIAL_EQUIP[code]) { push(OFFICIAL_EQUIP[code]); return out; }
+      var g = EQUIP_BY_KEY[s] || matchEquipToken(s);
+      if (!g && /표면재/.test(s) && /모래/.test(s)) g = EQUIP_BY_KEY['모래놀이'];
+      if (!g && /집라인|짚라인|지프라인/.test(s)) g = EQUIP_BY_KEY['집라인'];
+      if (!g && /트램펄린|트램폴린/.test(s)) g = EQUIP_BY_KEY['트램펄린'];
+      push(g);
+      return out;
+    }
+    if (Array.isArray(v)) {
+      v.forEach(function (x) { normalizeEquipList(x, out, depth + 1); });
+      return out;
+    }
+    if (typeof v === 'object') {
+      var rowLike = ('rideStylCd' in v) || ('rideStylCdNm' in v) || ('rideStylSbCdNm' in v) ||
+        ('code' in v) || ('rideNm' in v) || ('name' in v) || ('tag' in v);
+      if (rowLike) {
+        normalizeEquipList(v.rideStylCd, out, depth + 1);
+        normalizeEquipList(v.code, out, depth + 1);
+        normalizeEquipList(v.rideStylCdNm, out, depth + 1);
+        normalizeEquipList(v.rideStylSbCdNm, out, depth + 1);
+        normalizeEquipList(v.rideNm, out, depth + 1);
+        normalizeEquipList(v.tag, out, depth + 1);
+        normalizeEquipList(v.name, out, depth + 1);
+      } else {
+        Object.keys(v).forEach(function (k) { if (v[k]) normalizeEquipList(k, out, depth + 1); });
+      }
+      return out;
+    }
+    return out;
+  }
+
   var DATA = window.PG_DATA;
   var ITEMS = [];
   var BY_ID = {};
@@ -682,6 +905,8 @@ a{color:var(--brand-700)}
     }
     var idx = {};
     DATA.fields.forEach(function (f, i) { idx[f] = i; });
+    // 나중에 공식 기구 데이터가 행 안에 붙을 때를 대비한 컬럼 위치 (지금 데이터에는 없음)
+    var rideCol = (idx.rides !== undefined) ? idx.rides : (idx.equipment !== undefined ? idx.equipment : idx.tags);
     ITEMS = DATA.items.map(function (a) {
       var it = {
         id: String(a[idx.id]),
@@ -702,9 +927,19 @@ a{color:var(--brand-700)}
       };
       it.addr = it.road || it.jibun || '';
       it.search = [it.name, it.gu, it.dong, it.road, it.jibun, it.detail, it.place, it.etc].join(' ').toLowerCase();
+      it.rides = rideCol !== undefined ? normalizeEquipList(a[rideCol]) : [];
       BY_ID[it.id] = it;
       return it;
     });
+    // 시설 id 별 공식 기구 매핑 (PG_DATA.rides / window.PG_RIDES / window.PG_EQUIPMENT)
+    var extRides = (DATA && (DATA.rides || DATA.equipment)) || window.PG_RIDES || window.PG_EQUIPMENT || null;
+    if (extRides && typeof extRides === 'object') {
+      Object.keys(extRides).forEach(function (fid) {
+        var it = BY_ID[String(fid)];
+        if (!it) return;
+        it.rides = normalizeEquipList(extRides[fid], (it.rides || []).slice());
+      });
+    }
     var minLat = 90, maxLat = -90, minLng = 180, maxLng = -180;
     ITEMS.forEach(function (it) {
       if (it.lat < minLat) minLat = it.lat;
@@ -909,6 +1144,8 @@ a{color:var(--brand-700)}
   /* ---------------- 2. 상태 ---------------- */
   var state = {
     q: '', gu: '', place: '', indoor: '', water: false, oper: false, content: false,
+    qInfo: null,           // parseEquipQuery(state.q) 결과 — 기구 키워드 검색이면 equips 배열
+    qTextOnly: false,      // 빈 결과의 '이름·기타시설에서 찾기' 폴백으로 일반 검색 중인지
     tags: [],              // multi-select (AND): 선택한 기구를 모두 가진 놀이터
     near: null,            // { lat, lng, r }
     userLoc: null,         // { lat, lng } — Geolocation으로 확인한 내 위치
@@ -965,6 +1202,95 @@ a{color:var(--brand-700)}
     return state.tags.map(function (t) { return '‘' + t + '’'; }).join(' ');
   }
 
+  /* ---------------- 2-b. 기구 키워드 검색 도우미 ---------------- */
+  function itemMatchesTextToken(it, tok) {
+    if (it.search.indexOf(tok) >= 0) return true;
+    if (tok === '물놀이' || tok === '물놀이터' || tok === '물놀이형') return it.water;
+    if (tok === '실내') return it.indoor === '실내';
+    if (tok === '실외') return it.indoor === '실외';
+    if (tok === '운영중' || tok === '운영') return it.oper === '운영';
+    if (tok === '우수' || tok === '우수시설') return it.excellent;
+    var itags = PGStore.getTagItems(it.id);
+    if (itags) {
+      for (var j = 0; j < itags.length; j++) {
+        if (itags[j].toLowerCase().indexOf(tok) >= 0) return true;
+      }
+    }
+    return false;
+  }
+
+  // 놀이터가 해당 기구를 갖고 있는지: 커뮤니티 태그(localStorage) + 공식 기구(rides) + 내장 플래그(water)
+  function itemHasEquip(it, g) {
+    if (!g) return false;
+    if (g.tag) {
+      var ti = PGStore.getTagIndex();
+      var tm = ti[g.label] || ti[g.key];
+      if (tm && tm[it.id]) return true;
+    }
+    var tags = PGStore.getTagItems(it.id);
+    if (tags && tags.length) {
+      for (var i = 0; i < tags.length; i++) {
+        if (tags[i] === g.label || tags[i] === g.key) return true;
+        var tg = EQUIP_BY_KEY[tags[i]] || matchEquipToken(tags[i]);
+        if (tg && tg.key === g.key) return true;
+      }
+    }
+    if (it.rides && it.rides.length && it.rides.indexOf(g.key) >= 0) return true;
+    if (typeof g.builtin === 'function' && g.builtin(it)) return true;
+    return false;
+  }
+
+  function countEquipOnly(equips) {
+    var n = 0;
+    for (var i = 0; i < ITEMS.length; i++) {
+      var ok = true;
+      for (var g = 0; g < equips.length; g++) {
+        if (!itemHasEquip(ITEMS[i], equips[g])) { ok = false; break; }
+      }
+      if (ok) n++;
+    }
+    return n;
+  }
+
+  // 기구 태그가 아니라 이름·기타시설 글자로 찾았을 때 몇 곳인지 (빈 결과의 폴백 링크용)
+  function equipFallback(qi) {
+    if (!qi || !qi.equips || !qi.equips.length) return null;
+    var term = qi.equips[0].loose || qi.equips[0].label;
+    if (!term) return null;
+    var t = term.toLowerCase(), n = 0;
+    for (var i = 0; i < ITEMS.length; i++) {
+      if (itemMatchesTextToken(ITEMS[i], t)) n++;
+    }
+    return n > 0 ? { term: term, count: n } : null;
+  }
+
+  // 기구 키워드 검색 결과가 0곳일 때 배너·목록에 쓸 안내 (기구 검색이 아니면 null)
+  function equipSearchEmpty() {
+    var qi = state.qInfo;
+    if (!state.q || !qi || !qi.equips || !qi.equips.length || state.qTextOnly) return null;
+    var names = qi.equips.map(function (g) { return '‘' + g.label + '’'; }).join(' ');
+    var base = countEquipOnly(qi.equips);
+    var otherFilters = !!(state.gu || state.place || state.indoor || state.water || state.oper ||
+      state.content || state.tags.length || state.near || (qi.rest && qi.rest.length));
+    if (base > 0 && otherFilters) {
+      return {
+        title: '조건에 맞는 ' + names + ' 놀이터가 없어요',
+        sub: '구·필터를 줄이거나 검색어를 바꿔보세요.',
+        primaryAct: 'reset', primaryLabel: '필터 초기화', secondary: null
+      };
+    }
+    var fb = base === 0 ? equipFallback(qi) : null;
+    return {
+      title: '아직 제보된 ' + names + ' 놀이터가 없어요',
+      sub: '다녀온 부모님이 놀이터를 눌러 기구를 제보하면 바로 검색돼요!',
+      primaryAct: 'clearq', primaryLabel: '검색 지우기',
+      secondary: fb ? {
+        act: 'textfallback',
+        label: '이름·기타시설에서 ‘' + fb.term + '’ 찾기 (' + fb.count.toLocaleString() + '곳)'
+      } : null
+    };
+  }
+
   /* ---------------- 3. 토스트 / 부트 ---------------- */
   function toast(msg) {
     var el = $('#toast');
@@ -1007,24 +1333,20 @@ a{color:var(--brand-700)}
       if (haversine(state.near.lat, state.near.lng, it.lat, it.lng) > state.near.r) return false;
     }
     if (state.q) {
-      var tokens = state.q.toLowerCase().split(/\s+/).filter(Boolean);
-      var itags = PGStore.getTagItems(it.id);
-      for (var i = 0; i < tokens.length; i++) {
-        var tok = tokens[i];
-        var ok = it.search.indexOf(tok) >= 0;
-        if (!ok) {
-          if (tok === '물놀이' || tok === '물놀이터' || tok === '물놀이형') ok = it.water;
-          else if (tok === '실내') ok = it.indoor === '실내';
-          else if (tok === '실외') ok = it.indoor === '실외';
-          else if (tok === '운영중' || tok === '운영') ok = it.oper === '운영';
-          else if (tok === '우수' || tok === '우수시설') ok = it.excellent;
+      var qi = state.qInfo;
+      if (qi && qi.equips && qi.equips.length && !state.qTextOnly) {
+        // 기구 키워드 검색: 이름·주소가 아니라 '기구 태그'(커뮤니티 태그 + 공식 rides + 물놀이 플래그)로만 찾는다.
+        for (var g = 0; g < qi.equips.length; g++) {
+          if (!itemHasEquip(it, qi.equips[g])) return false;
         }
-        if (!ok && itags) {
-          for (var j = 0; j < itags.length; j++) {
-            if (itags[j].toLowerCase().indexOf(tok) >= 0) { ok = true; break; }
-          }
+        for (var r = 0; r < qi.rest.length; r++) {
+          if (!itemMatchesTextToken(it, qi.rest[r])) return false;
         }
-        if (!ok) return false;
+      } else {
+        var tokens = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+        for (var i = 0; i < tokens.length; i++) {
+          if (!itemMatchesTextToken(it, tokens[i])) return false;
+        }
       }
     }
     return true;
@@ -1038,6 +1360,7 @@ a{color:var(--brand-700)}
     updateClusterer();
     updateChips();
     updateQCount();
+    updateEquipmentIndicator();
     updateEmptyBanner();
     listLimit = 50;
     if (opts.fit === 'search') {
@@ -1127,12 +1450,54 @@ a{color:var(--brand-700)}
     el.classList.toggle('zero', n === 0);
   }
 
+  // 검색창이 기구 키워드로 해석됐을 때 보여주는 안내 필 (예: 🔎 기구 태그 검색: 집라인 (0곳))
+  function updateEquipmentIndicator() {
+    var el = $('#qMatch');
+    if (!el) return;
+    var qi = state.qInfo;
+    var show = !!(state.q && qi && qi.equips && qi.equips.length);
+    var wasHidden = el.hidden;
+    if (!show) {
+      if (!wasHidden) { el.hidden = true; el.innerHTML = ''; syncTopbarVar(); }
+      return;
+    }
+    var names = qi.equips.map(function (g) { return g.label; }).join(' + ');
+    var n = filtered.length;
+    var cap, actions;
+    if (state.qTextOnly) {
+      cap = '일반 검색(이름·기타시설): <b class="qm-name">' + esc(names) + '</b> ' +
+        '<span class="qm-count' + (n === 0 ? ' zero' : '') + '">(' + n.toLocaleString() + '곳)</span>';
+      actions = '<button type="button" class="qm-btn" data-qmatch="tag">기구 태그로 찾기</button>' +
+        '<button type="button" class="qm-btn ghost" data-qmatch="clear" aria-label="검색어 지우기">✕</button>';
+    } else {
+      var restLabel = (qi.rest && qi.rest.length) ? ' + ‘' + qi.rest.join('’ ‘') + '’' : '';
+      cap = '기구 태그 검색: <b class="qm-name">' + esc(names) + '</b>' + esc(restLabel) + ' ' +
+        '<span class="qm-count' + (n === 0 ? ' zero' : '') + '">(' + n.toLocaleString() + '곳)</span>';
+      actions = (n > 0 ? '<button type="button" class="qm-btn" data-qmatch="jump">목록 보기</button>' : '') +
+        '<button type="button" class="qm-btn ghost" data-qmatch="clear"' + (n > 0 ? ' aria-label="검색어 지우기"' : '') + '>' +
+        (n > 0 ? '✕' : '검색 지우기') + '</button>';
+    }
+    el.innerHTML = '<span class="qm-main"><span class="qm-ico" aria-hidden="true">🔎</span>' +
+      '<span class="qm-text">' + cap + '</span></span>' +
+      '<span class="qm-actions">' + actions + '</span>';
+    el.hidden = false;
+    if (wasHidden) syncTopbarVar();
+  }
+
   function updateEmptyBanner() {
     var el = $('#emptyBanner');
     if (!el) return;
     if (filtered.length > 0 || !hasActiveFilter()) { el.hidden = true; el.innerHTML = ''; return; }
-    var title, sub, btn;
-    if (state.tags.length) {
+    var title, sub, btn, extra = '';
+    var eqEmpty = equipSearchEmpty();
+    if (eqEmpty) {
+      title = esc(eqEmpty.title);
+      sub = esc(eqEmpty.sub);
+      btn = '<button type="button" class="bannerbtn" data-banner="' + eqEmpty.primaryAct + '">' + esc(eqEmpty.primaryLabel) + '</button>';
+      if (eqEmpty.secondary) {
+        extra = '<button type="button" class="eb-link" data-banner="' + eqEmpty.secondary.act + '">' + esc(eqEmpty.secondary.label) + '</button>';
+      }
+    } else if (state.tags.length) {
       title = '아직 제보된 ' + tagsLabel() + ' 놀이터가 없어요';
       sub = '기구 태그는 다녀온 부모님들이 눌러서 채우는 정보예요. 놀이터를 눌러 기구를 제보해 보세요!';
       btn = '<button type="button" class="bannerbtn" data-banner="cleartags">기구 태그 지우기</button>';
@@ -1145,7 +1510,7 @@ a{color:var(--brand-700)}
       sub = '필터를 줄이거나 초기화해서 다시 찾아보세요.';
       btn = '<button type="button" class="bannerbtn" data-banner="reset">필터 초기화</button>';
     }
-    el.innerHTML = '<div class="eb-ico" aria-hidden="true">🛝</div><div class="eb-text"><b>' + title + '</b><span>' + sub + '</span></div>' + btn;
+    el.innerHTML = '<div class="eb-ico" aria-hidden="true">🛝</div><div class="eb-text"><b>' + title + '</b><span>' + sub + '</span>' + extra + '</div>' + btn;
     el.hidden = false;
   }
 
@@ -1178,7 +1543,12 @@ a{color:var(--brand-700)}
     var list = currentList;
     if (!list.length) {
       var html = '<div class="emptystate">';
-      if (state.tags.length) {
+      var eqEmpty = equipSearchEmpty();
+      if (eqEmpty) {
+        html += '<b>' + esc(eqEmpty.title) + '</b>' + esc(eqEmpty.sub) +
+          '<br><button type="button" class="estate-btn" data-act="' + eqEmpty.primaryAct + '">' + esc(eqEmpty.primaryLabel) + '</button>' +
+          (eqEmpty.secondary ? '<br><button type="button" class="eb-link estate-link" data-act="' + eqEmpty.secondary.act + '">' + esc(eqEmpty.secondary.label) + '</button>' : '');
+      } else if (state.tags.length) {
         html += '<b>아직 제보된 ' + tagsLabel() + ' 놀이터가 없어요</b>' +
           '기구 정보는 다녀온 부모님들이 직접 남기는 커뮤니티 태그예요.<br>놀이터를 눌러 기구를 제보해 보세요!' +
           '<br><button type="button" class="estate-btn" data-act="cleartags">기구 태그 지우기</button>';
@@ -1618,7 +1988,7 @@ a{color:var(--brand-700)}
       detailTags = { counts: res.counts, mine: res.mine };
       renderDetailTags();
       toast(res.on ? '‘' + tag + '’ 태그를 추가했어요' : '‘' + tag + '’ 태그를 뺐어요');
-      if (state.tags.length || state.content) applyFilters();
+      if (state.q || state.tags.length || state.content) applyFilters();
       else updateChips();
     } catch (err) {
       toast('태그를 저장하지 못했어요: ' + (err && err.message ? err.message : '오류'));
@@ -1831,6 +2201,56 @@ a{color:var(--brand-700)}
   }
 
   /* ---------------- 8. 상단 검색 · 내 주변 · 지도 전환 ---------------- */
+  function setQueryState(q, keepTextOnly) {
+    q = String(q == null ? '' : q).trim();
+    if (!keepTextOnly || q !== state.q) state.qTextOnly = false;
+    state.q = q;
+    state.qInfo = q ? parseEquipQuery(q) : null;
+  }
+
+  function clearSearchQuery(focus) {
+    clearTimeout(qTimer);
+    var qe = $('#q');
+    if (qe) { qe.value = ''; if (focus) qe.focus(); }
+    var qc = $('#qClear');
+    if (qc) qc.hidden = true;
+    state.q = ''; state.qInfo = null; state.qTextOnly = false;
+    applyFilters();
+  }
+
+  // '목록 보기'로 목록을 열었을 때 결과가 1곳이면, 그 핀이 목록에 가리지 않는 지도 영역에 오도록 살짝 밀어준다.
+  function revealSingleResultWithList() {
+    if (!map || filtered.length !== 1) return;
+    var it = filtered[0];
+    var pos = new kakao.maps.LatLng(it.lat, it.lng);
+    setTimeout(function () {
+      if (!state.listOpen || filtered.length !== 1 || filtered[0].id !== it.id) return;
+      try {
+        var pt = map.getProjection().containerPointFromCoords(pos);
+        var sheet = $('#listSheet');
+        var sheetTop = sheet ? sheet.getBoundingClientRect().top : (window.innerHeight - 320);
+        var topH = $('#topbar') ? $('#topbar').offsetHeight : 120;
+        var ty = topH + Math.max(50, sheetTop - topH) / 2;
+        var dy = Math.round(pt.y - ty);
+        if (Math.abs(dy) > 4) map.panBy(0, dy);
+      } catch (e) { /* ignore */ }
+    }, 340);
+  }
+
+  // 빈 결과 안내의 '이름·기타시설에서 찾기' 폴백: 기구 키워드 대신 일반 글자 검색으로 전환
+  function applyTextFallback() {
+    var fb = equipFallback(state.qInfo);
+    if (!fb) return;
+    clearTimeout(qTimer);
+    var qe = $('#q');
+    if (qe) qe.value = fb.term;
+    var qc = $('#qClear');
+    if (qc) qc.hidden = false;
+    setQueryState(fb.term, false);
+    state.qTextOnly = true;
+    applyFilters({ fit: 'search' });
+  }
+
   function onQueryInput() {
     var v = $('#q').value;
     $('#qClear').hidden = !v;
@@ -1838,7 +2258,7 @@ a{color:var(--brand-700)}
     qTimer = setTimeout(function () {
       var q = v.trim();
       if (q === state.q) return;
-      state.q = q;
+      setQueryState(q, false);
       applyFilters({ fit: q ? 'search' : null });
     }, 180);
   }
@@ -1885,7 +2305,9 @@ a{color:var(--brand-700)}
   }
 
   function resetFilters() {
-    state.q = ''; state.gu = ''; state.place = ''; state.indoor = '';
+    clearTimeout(qTimer);
+    state.q = ''; state.qInfo = null; state.qTextOnly = false;
+    state.gu = ''; state.place = ''; state.indoor = '';
     state.water = false; state.oper = false; state.content = false; state.tags = []; state.near = null;
     var q = $('#q');
     if (q) q.value = '';
@@ -1989,16 +2411,23 @@ a{color:var(--brand-700)}
       e.preventDefault();
       clearTimeout(qTimer);
       var q = $('#q').value.trim();
-      state.q = q;
+      var same = (q === state.q);
+      setQueryState(q, same);
+      $('#qClear').hidden = !q;
       $('#q').blur();
       applyFilters({ fit: q ? 'search' : null });
     });
     $('#qClear').addEventListener('click', function () {
-      $('#q').value = '';
-      $('#qClear').hidden = true;
-      state.q = '';
-      applyFilters();
-      $('#q').focus();
+      clearSearchQuery(true);
+    });
+    // 기구 키워드 안내 필(🔎 기구 태그 검색: 그네 (1곳))의 한 번에 목록 보기 / 태그 검색 전환 / 지우기
+    $('#qMatch').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-qmatch]');
+      if (!b) return;
+      var act = b.dataset.qmatch;
+      if (act === 'clear') { clearSearchQuery(false); }
+      else if (act === 'jump') { if (filtered.length) { setListOpen(true); revealSingleResultWithList(); } }
+      else if (act === 'tag') { state.qTextOnly = false; applyFilters({ fit: 'search' }); }
     });
     $('#nearBtn').addEventListener('click', goNear);
 
@@ -2047,7 +2476,8 @@ a{color:var(--brand-700)}
         if (a === 'more') { listLimit += 50; renderList(); }
         else if (a === 'fitall') { fitTo(filtered); }
         else if (a === 'cleartags') { state.tags = []; applyFilters(); }
-        else if (a === 'clearq') { var qe = $('#q'); if (qe) qe.value = ''; $('#qClear').hidden = true; state.q = ''; applyFilters(); }
+        else if (a === 'clearq') { clearSearchQuery(false); }
+        else if (a === 'textfallback') { applyTextFallback(); }
         else if (a === 'reset') { resetFilters(); }
       }
     });
@@ -2069,7 +2499,8 @@ a{color:var(--brand-700)}
       var b = e.target.closest('[data-banner]');
       if (!b) return;
       if (b.dataset.banner === 'cleartags') { state.tags = []; applyFilters(); }
-      else if (b.dataset.banner === 'clearq') { var qe = $('#q'); if (qe) qe.value = ''; $('#qClear').hidden = true; state.q = ''; applyFilters(); }
+      else if (b.dataset.banner === 'clearq') { clearSearchQuery(false); }
+      else if (b.dataset.banner === 'textfallback') { applyTextFallback(); }
       else resetFilters();
     });
 
@@ -2207,6 +2638,16 @@ a{color:var(--brand-700)}
       return { sw: { lat: sw.getLat(), lng: sw.getLng() }, ne: { lat: ne.getLat(), lng: ne.getLng() } };
     },
     get state() { return JSON.parse(JSON.stringify(state)); },
+    get searchInfo() {
+      var qi = state.qInfo;
+      if (!qi) return null;
+      return {
+        raw: qi.raw,
+        equips: (qi.equips || []).map(function (g) { return g.key; }),
+        rest: (qi.rest || []).slice(),
+        textOnly: !!state.qTextOnly
+      };
+    },
     get detailId() { return state.detailId; },
     get reviews() { return detailItem ? detailReviews.slice() : []; },
     get tags() { return detailItem ? { counts: detailTags.counts, mine: detailTags.mine } : null; },
